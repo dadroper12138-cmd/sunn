@@ -1,0 +1,3370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>山姆餐吧智能排班管理系统</title>
+  <style>
+    :root {
+      --primary: #0067A0;
+      --primary-dark: #004B87;
+      --primary-soft: #EBF5FB;
+      --bg: #F4F7FA;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #DCE3EC;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --warning: #D97706;
+      --warning-bg: #FFFBEB;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部栏 */
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 2px 10px rgba(0, 75, 135, 0.25);
+    }
+    .header-inner {
+      max-width: 1780px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 11px; opacity: 0.88; }
+
+    .week-picker {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 8px; border-radius: 8px; font-size: 12px; flex-wrap: wrap;
+    }
+    .week-picker input[type="date"] {
+      border: none; border-radius: 5px; padding: 3px 6px;
+      font-size: 12px; font-family: inherit; font-weight: 600;
+      color: #0F172A; background: #fff;
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* 按钮 */
+    button, .btn {
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      border: 1px solid transparent; border-radius: 7px; padding: 6px 11px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 4px; transition: all 0.15s ease; white-space: nowrap; text-decoration: none;
+    }
+    button:active { transform: translateY(1px); }
+    .btn-accent { background: #FACC15; color: #111827; font-weight: 700; }
+    .btn-accent:hover { background: #EAB308; }
+    .btn-white { background: #fff; color: var(--primary-dark); }
+    .btn-white:hover { background: #F0F7FC; }
+    .btn-glass { background: rgba(255, 255, 255, 0.16); color: #fff; border-color: rgba(255, 255, 255, 0.28); }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #F8FAFC; border-color: #B8C5D6; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger-outline { background: #fff; color: var(--danger); border-color: #FECACA; }
+    .btn-danger-outline:hover { background: var(--danger-bg); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 5px; }
+
+    /* 主容器 */
+    .main { max-width: 1780px; margin: 0 auto; padding: 12px 14px 44px; }
+
+    .rule-banner {
+      background: #EBF5FB; border: 1px solid #BFDBFE; color: #004B87;
+      border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; line-height: 1.5;
+    }
+
+    /* 标签导航 */
+    .tabs {
+      display: flex; gap: 6px; margin-bottom: 12px;
+      overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      background: #fff; color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 13px;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* 卡片 */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 14px; margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-bottom: 9px; margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 6px; }
+
+    /* 统计卡片 */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-bottom: 12px;
+    }
+    .stat-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .stat-card.clickable { cursor: pointer; }
+    .stat-card.clickable:hover { border-color: var(--primary); }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+    .stat-card.err .stat-val { color: var(--danger); }
+    .stat-card.ok .stat-val { color: var(--success); }
+    .stat-card.warn .stat-val { color: var(--warning); }
+
+    /* 合规校验条 */
+    .conflict-box {
+      border-radius: 9px; padding: 10px 12px; margin-bottom: 12px;
+      border: 1px solid var(--border); background: #fff;
+    }
+    .conflict-box.has-err { background: var(--danger-bg); border-color: #FECACA; }
+    .conflict-box.all-ok { background: var(--success-bg); border-color: #A7F3D0; }
+    .conflict-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+      max-height: 140px; overflow-y: auto;
+    }
+    .chip {
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid; cursor: pointer; background: #fff;
+    }
+    .chip.err { color: #B91C1C; border-color: #F87171; }
+    .chip.warn { color: #B45309; border-color: #FBBF24; }
+
+    /* 排班总表 */
+    .table-wrap {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border: 1px solid #CBD5E1; border-radius: 8px; background: #fff;
+      max-height: 72vh; overflow-y: auto;
+    }
+    table.sched-table { border-collapse: collapse; width: 100%; min-width: 1740px; font-size: 11.5px; }
+    table.sched-table th, table.sched-table td {
+      border: 1px solid #CBD5E1; text-align: center; vertical-align: middle; padding: 0;
+    }
+    table.sched-table thead th {
+      background: var(--primary-dark); color: #fff; padding: 6px 4px; font-weight: 700;
+      position: sticky; top: 0; z-index: 4;
+    }
+    table.sched-table thead th.wk { background: #003865; }
+    table.sched-table thead tr.sub-head th {
+      background: var(--primary-soft); color: var(--primary-dark); font-size: 11px; padding: 4px 3px; top: 30px;
+    }
+    .sticky-name {
+      position: sticky; left: 0; z-index: 3; background: #F8FAFC;
+      min-width: 90px; max-width: 100px; border-right: 2px solid #94A3B8 !important;
+      padding: 4px 6px !important; text-align: left !important;
+    }
+    thead th.sticky-name { z-index: 6; background: var(--primary-dark); color: #fff; text-align: center !important; }
+    .emp-nm { font-size: 12px; font-weight: 700; color: #0F172A; }
+    .emp-tags { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 2px; }
+    .tag {
+      font-size: 9px; font-weight: 700; padding: 0 3px; border-radius: 3px;
+      line-height: 14px; display: inline-block;
+    }
+    .tag-m { background: #DBEAFE; color: #1D4ED8; }
+    .tag-f { background: #FCE7F3; color: #BE185D; }
+    .tag-lead { background: #0F172A; color: #fff; }
+    .tag-tech { background: #E0E7FF; color: #3730A3; }
+    .tag-mat { background: #F3E8FF; color: #7E22CE; }
+
+    .c-pair-time {
+      min-width: 80px; padding: 4px 3px !important; font-weight: 700;
+      font-size: 10.5px; cursor: pointer; height: 38px;
+    }
+    .c-pair-pos {
+      min-width: 122px; max-width: 158px; padding: 4px 5px !important;
+      font-size: 10.5px; cursor: pointer; word-break: break-word; line-height: 1.25; height: 38px;
+    }
+    .c-pair-time:hover, .c-pair-pos:hover { filter: brightness(0.94); }
+    .c-err { outline: 2.5px solid #DC2626 !important; outline-offset: -2.5px; }
+    .c-warn { outline: 2px dashed #D97706 !important; outline-offset: -2px; }
+    .lock-dot { font-size: 9px; margin-left: 2px; }
+    .flash-cell { animation: flashBox 0.45s ease 4; }
+    @keyframes flashBox {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(250, 204, 21, 0.9); }
+      50% { box-shadow: inset 0 0 0 12px rgba(250, 204, 21, 0.85); }
+    }
+
+    .row-sum {
+      background: #F8FAFC; padding: 3px 6px !important; min-width: 86px;
+      font-size: 10.5px; line-height: 1.3; white-space: nowrap;
+    }
+    tfoot td {
+      background: var(--primary-soft); color: var(--primary-dark); font-size: 11px; font-weight: 700;
+      padding: 6px 4px !important; position: sticky; bottom: 0; z-index: 3;
+    }
+
+    /* 通用数据表 */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .data-table th, .data-table td {
+      border: 1px solid var(--border); padding: 6px 7px; text-align: center; vertical-align: middle;
+    }
+    .data-table thead th {
+      background: #F1F5F9; color: #0F172A; font-weight: 700; position: sticky; top: 0; z-index: 2;
+    }
+    .data-table tbody tr:hover { background: #F8FAFC; }
+    .data-table input[type="text"],
+    .data-table input[type="number"],
+    .data-table select {
+      border: 1px solid #CBD5E1; border-radius: 5px; padding: 4px 6px;
+      font-size: 12px; font-family: inherit; background: #fff;
+    }
+
+    /* 技能胶囊与状态标签 */
+    .sk-pill {
+      display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10.5px;
+      font-weight: 600; margin: 1px 2px; background: #EBF5FB; color: #004B87; border: 1px solid #BFDBFE;
+    }
+    .sk-pill.pref { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+    .status-ok { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+    .status-warn { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+    .status-err { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+
+    /* 内联表单条 */
+    .inline-form {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end;
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .inline-field { display: flex; flex-direction: column; gap: 3px; min-width: 115px; }
+    .inline-field label { font-size: 11px; font-weight: 700; color: #475569; }
+    .inline-field select, .inline-field input {
+      border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 8px;
+      font-size: 12px; font-family: inherit; background: #fff;
+    }
+
+    /* 岗位库卡片 */
+    .pos-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px; margin-bottom: 12px;
+    }
+    .pos-card {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      background: #fff; display: flex; flex-direction: column; gap: 5px;
+    }
+    .pos-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .pos-badge {
+      padding: 3px 9px; border-radius: 5px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid rgba(0,0,0,0.12); display: inline-block;
+    }
+
+    /* 快捷时间胶囊 */
+    .time-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .time-pill {
+      padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: 600;
+      background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; cursor: pointer;
+    }
+    .time-pill:hover { background: var(--primary-soft); color: var(--primary-dark); border-color: var(--primary); }
+
+    .day-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .day-pill {
+      padding: 6px 12px; border-radius: 7px; background: #F1F5F9;
+      color: #334155; border: 1px solid var(--border); font-weight: 700;
+    }
+    .day-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; }
+    .legend-item {
+      padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    /* 弹窗 */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 14px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto; padding: 16px;
+    }
+    .modal.wide { max-width: 980px; }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .modal-title { font-size: 15px; font-weight: 800; color: #0F172A; }
+    .modal-close {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: #F1F5F9; color: #334155; font-size: 16px; cursor: pointer;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 11px; font-weight: 700; color: #334155; }
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group input[type="time"],
+    .form-group select {
+      border: 1px solid #CBD5E1; border-radius: 6px; padding: 7px 9px;
+      font-size: 13px; font-family: inherit;
+    }
+    .check-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 6px; padding: 8px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 6px;
+    }
+    .check-grid label {
+      display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .modal-foot {
+      display: flex; justify-content: flex-end; gap: 8px;
+      margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
+
+    .img-preview {
+      background: #E2E8F0; border-radius: 8px; padding: 10px; text-align: center;
+      max-height: 62vh; overflow: auto; margin-top: 10px;
+    }
+    .img-preview img { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+
+    .toast-wrap {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 300; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    .toast {
+      background: #0F172A; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; box-shadow: var(--shadow-lg);
+    }
+    .toast.ok { background: var(--success); }
+    .toast.err { background: var(--danger); }
+    .toast.warn { background: var(--warning); }
+
+    .muted { color: var(--muted); font-size: 11.5px; }
+    .flex { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .cov-ok { color: #059669; font-weight: 700; background: #ECFDF5; }
+    .cov-short { color: #DC2626; font-weight: 700; background: #FEF2F2; }
+    .cov-over { color: #D97706; font-weight: 700; background: #FFFBEB; }
+
+    @media (max-width: 680px) {
+      .header { padding: 10px; }
+      .brand-title { font-size: 14px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">山姆</div>
+        <div>
+          <div class="brand-title">山姆餐吧智能排班管理系统</div>
+          <div class="brand-sub">沃尔玛周（周六～次周五）· 离线单文件版 · 本地自动保存</div>
+        </div>
+      </div>
+
+      <div class="week-picker">
+        <button class="btn-glass btn-sm" onclick="shiftWeek(-7)">◀ 上一周</button>
+        <input type="date" id="weekStartInput" onchange="onWeekStartChange()" />
+        <span id="weekRangeText" style="font-weight:700;"></span>
+        <button class="btn-glass btn-sm" onclick="shiftWeek(7)">下一周 ▶</button>
+      </div>
+
+      <div class="toolbar-actions">
+        <button class="btn-accent" onclick="runAutoSchedule()">⚡ 一键自动排班</button>
+        <button class="btn-glass" onclick="loadReferenceSchedule()">📋 载入参考班表</button>
+        <button class="btn-glass" onclick="openFindReplaceModal()">🔍 查找替换 / 改错字</button>
+        <button class="btn-white" onclick="exportColoredExcel()">📊 导出彩色 Excel</button>
+        <button class="btn-white" onclick="openImageModal()">🖼 生成高清长图</button>
+        <button class="btn-glass" onclick="clearCurrentWeek()">清空本周</button>
+        <button class="btn-glass" onclick="openResetConfirm()">重置默认</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="rule-banner">
+      <span>ℹ️</span>
+      <span><strong>排班规则概览：</strong>沃尔玛周（周六-周五）默认做五休二；严禁跨周连上7天；晚班(下班≥22:00)次日不早于12:00上岗；通宵班次日优先休（最多连上2天通宵，第3天强制OFF）；支持单日/本周岗位需求与「一起上班」同班搭配自动协同求解。</span>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="board" onclick="switchTab('board')">1. 排班总表</button>
+      <button class="tab-btn" data-tab="req" onclick="switchTab('req')">2. 排班前需求 & 跨周承接</button>
+      <button class="tab-btn" data-tab="tpl" onclick="switchTab('tpl')">3. 每日坑位模板 & 岗位库</button>
+      <button class="tab-btn" data-tab="staff" onclick="switchTab('staff')">4. 人员与技能档案</button>
+      <button class="tab-btn" data-tab="summary" onclick="switchTab('summary')">5. 统计汇总 & 自定义规则</button>
+    </nav>
+
+    <!-- TAB 1: 排班总表 -->
+    <section id="tab-board" class="tab-pane active">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="conflict-box hidden" id="conflictBox"></div>
+
+      <div class="card" style="padding:10px;">
+        <div class="card-head" style="margin-bottom:8px;">
+          <div class="card-title">
+            <span>📅 周排班总表</span>
+            <span class="muted">（点击任意单元格编辑班次、状态、自由时间、文案或同日互换）</span>
+          </div>
+          <div class="flex">
+            <button class="btn-outline btn-sm" onclick="refreshBoard()">🔍 重新校验</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="sched-table" id="schedTable"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">🎨 岗位色块图例</div></div>
+        <div class="legend" id="legendBox"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 排班前需求 & 跨周承接 -->
+    <section id="tab-req" class="tab-pane">
+      <!-- 模块 C: 岗位需求 -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🎯 岗位需求（单日岗位需求 & 本周倾向岗位）</div>
+          <button class="btn-danger-outline btn-sm" onclick="clearPosRequests()">清空岗位需求</button>
+        </div>
+
+        <div class="inline-form">
+          <div class="inline-field">
+            <label>员工（单日岗位需求）</label>
+            <select id="prEmp"></select>
+          </div>
+          <div class="inline-field">
+            <label>日期</label>
+            <select id="prDay"></select>
+          </div>
+          <div class="inline-field">
+            <label>目标岗位</label>
+            <select id="prCat"></select>
+          </div>
+          <div class="inline-field">
+            <label>班段要求</label>
+            <select id="prPeriod">
+              <option value="any">不限班段</option>
+              <option value="early">早班</option>
+              <option value="mid">中班</option>
+              <option value="evening">晚班</option>
+              <option value="overnight">通宵</option>
+            </select>
+          </div>
+          <div class="inline-field">
+            <label>优先级</label>
+            <select id="prPriority">
+              <option value="must">必须满足</option>
+              <option value="prefer">优先满足</option>
+            </select>
+          </div>
+          <div class="inline-field" style="flex:1;min-width:140px;">
+            <label>备注（选填）</label>
+            <input type="text" id="prNote" placeholder="如：支援 / 带训 / 个人申请" />
+          </div>
+          <button class="btn-primary" onclick="addDayPosRequest()">+ 添加单日岗位需求</button>
+        </div>
+
+        <div class="inline-form" style="background:#FFFBEB;border-color:#FDE68A;">
+          <div class="inline-field">
+            <label>员工（本周倾向岗位）</label>
+            <select id="wpEmp"></select>
+          </div>
+          <div class="inline-field">
+            <label>本周倾向岗位</label>
+            <select id="wpCat"></select>
+          </div>
+          <button class="btn-outline" onclick="addWeekPrefRequest()">+ 添加本周倾向岗位</button>
+          <span class="muted" style="align-self:center;">（全周自动排班时对该员工优先匹配所选岗位）</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="posReqTable"></table>
+        </div>
+      </div>
+
+      <!-- 模块 D: 同班搭配快捷需求（可以同时一起上班） -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🤝 同班搭配快捷需求（可以同时一起上班 · 与第5页自定义规则双向同步）</div>
+          <span class="muted">自动排班时优先协同两名员工的出勤日与班段</span>
+        </div>
+
+        <div class="inline-form">
+          <div class="inline-field">
+            <label>员工 A</label>
+            <select id="tgEmpA"></select>
+          </div>
+          <div class="inline-field">
+            <label>员工 B</label>
+            <select id="tgEmpB"></select>
+          </div>
+          <div class="inline-field" style="min-width:165px;">
+            <label>搭配方式</label>
+            <select id="tgMode">
+              <option value="same_period">同天同班段一起上班</option>
+              <option value="overlap_4h">同天重叠≥4小时</option>
+              <option value="same_day">同天出勤（不限班段）</option>
+              <option value="same_off_work">同休同上（同天上班且同天休）</option>
+            </select>
+          </div>
+          <div class="inline-field">
+            <label>生效范围</label>
+            <select id="tgScope"></select>
+          </div>
+          <div class="inline-field">
+            <label>优先级</label>
+            <select id="tgPriority">
+              <option value="must">必须满足</option>
+              <option value="prefer">尽量优先</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="addTogetherQuickRule()">+ 添加同班搭配</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="togetherQuickTable"></table>
+        </div>
+      </div>
+
+      <!-- 模块 A & B: 跨周防连班承接 + 个人休假与锁定需求 -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📝 跨周防连班承接 & 个人休假/锁定需求</div>
+          <div class="flex">
+            <button class="btn-primary btn-sm" onclick="rolloverToNextWeek()">从当前班表自动生成下周承接 ➔</button>
+            <button class="btn-danger-outline btn-sm" onclick="clearAllRequests()">清空本周休假/锁定</button>
+          </div>
+        </div>
+        <p class="muted" style="margin-bottom:10px;">
+          录入员工上周末尾连班天数、上周五班次类型及本周每日指定休假、年假、病假、产假或锁定班次，自动排班时严格遵循。
+        </p>
+        <div class="table-wrap">
+          <table class="data-table" id="reqTable" style="min-width:1220px;"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 每日坑位模板 & 岗位库 -->
+    <section id="tab-tpl" class="tab-pane">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🏷 岗位库管理（支持自由新增自定义岗位及修改色块、默认时间与可排人员范围）</div>
+          <button class="btn-primary btn-sm" onclick="openPosModal(null)">+ 新增自定义岗位</button>
+        </div>
+        <div class="pos-grid" id="posGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🧩 每日坑位模板（当前模板总坑位 <span id="tplTotalCount">0</span> / 本周可用总人天 <span id="tplAvailCount">0</span>）</div>
+          <div class="flex">
+            <button class="btn-outline btn-sm" onclick="resetTemplates()">重置默认模板</button>
+            <button class="btn-primary btn-sm" onclick="openSlotModal(null)">+ 添加当日坑位</button>
+          </div>
+        </div>
+        <div id="tplCompareHint" class="muted" style="margin-bottom:8px;"></div>
+        <div class="day-pills" id="tplDayPills"></div>
+        <div class="table-wrap">
+          <table class="data-table" id="tplTable" style="min-width:980px;"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 人员与技能档案 -->
+    <section id="tab-staff" class="tab-pane">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">👥 人员与技能档案（共 <span id="empCountBadge">32</span> 人）</div>
+          <button class="btn-primary btn-sm" onclick="openEmpModal(null)">+ 新增员工</button>
+        </div>
+        <p class="muted" style="margin-bottom:8px;">支持新增、编辑或删除员工，随时维护姓名（全局同步）、角色分类（员工指导 / 技工 / 全职员工）、性别、在岗状态、可胜任技能与主力优先技能。</p>
+        <div class="table-wrap">
+          <table class="data-table" id="staffTable" style="min-width:1180px;"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 统计汇总 & 自定义规则 -->
+    <section id="tab-summary" class="tab-pane">
+      <div class="stats-grid" id="sumOverviewGrid"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📊 每日各岗位覆盖统计矩阵（实际 / 模板）</div>
+          <span class="muted">缺口标红 · 达标标绿 · 溢出标橙</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="covMatrixTable" style="min-width:860px;"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📋 员工个人出勤与公平性明细表</div>
+          <button class="btn-primary btn-sm" onclick="exportSummaryExcel()">📥 导出统计汇总 Excel</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="empSummaryTable" style="min-width:1180px;"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">⚙️ 自定义排班规则（与第2页同班搭配实时同步）</div>
+          <button class="btn-primary btn-sm" onclick="openRuleModal()">+ 添加规则</button>
+        </div>
+        <p class="muted" style="margin-bottom:10px;">
+          支持配置：安排一起上班（同班搭配）、避开同班（重叠时长限制）、禁用某岗位、禁止某类班次。每条规则均实时显示当前班表的执行状态。
+        </p>
+        <div class="table-wrap">
+          <table class="data-table" id="rulesTable"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 单元格编辑弹窗 -->
+  <div class="modal-mask" id="cellModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="cellModalTitle">编辑排班</div>
+        <button class="modal-close" onclick="closeModal('cellModal')">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>状态类型</label>
+          <select id="cmType" onchange="onCmTypeChange()">
+            <option value="work">在岗排班</option>
+            <option value="OFF">OFF 休息</option>
+            <option value="年假">年假</option>
+            <option value="病假">病假</option>
+            <option value="产假">产假</option>
+            <option value="事假">事假</option>
+            <option value="培训">培训</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>岗位色块</label>
+          <select id="cmCat"></select>
+        </div>
+        <div class="form-group full" id="cmTimeSection">
+          <label>快捷时间胶囊</label>
+          <div class="time-pills" id="cmTimePills"></div>
+        </div>
+        <div class="form-group">
+          <label>开始时间</label>
+          <input type="time" id="cmStartPicker" onchange="syncTimeFromPickers()" />
+        </div>
+        <div class="form-group">
+          <label>结束时间</label>
+          <div class="flex" style="flex-wrap:nowrap;">
+            <input type="time" id="cmEndPicker" style="flex:1;" onchange="syncTimeFromPickers()" />
+            <button type="button" class="btn-outline btn-sm" onclick="calcEndPlus845()">+8小时45分</button>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>自由文本时间（支持跨零点，如 23:30-08:15）</label>
+          <input type="text" id="cmTimeText" placeholder="例如 08:00-16:45" oninput="syncPickersFromText()" />
+        </div>
+        <div class="form-group full">
+          <label>位置 / 产量文案</label>
+          <input type="text" id="cmTitle" placeholder="填写岗位名称或备注" />
+        </div>
+        <div class="form-group full">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="cmLocked" /> 锁定此班次（自动排班时保留）
+          </label>
+        </div>
+        <div class="form-group full" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:2px;">
+          <label>同日与同事互换班次</label>
+          <div class="flex">
+            <select id="cmSwapEmp" style="flex:1;"></select>
+            <button type="button" class="btn-outline" onclick="swapCellWith()">⇄ 一键互换</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-danger-outline" onclick="clearCell()">设为 OFF</button>
+        <button class="btn-outline" onclick="closeModal('cellModal')">取消</button>
+        <button class="btn-primary" onclick="saveCell()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 排班前单日休假/锁定需求弹窗 -->
+  <div class="modal-mask" id="reqDayModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="reqDayTitle">单日需求设置</div>
+        <button class="modal-close" onclick="closeModal('reqDayModal')">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>需求类型</label>
+          <select id="rdType" onchange="onRdTypeChange()">
+            <option value="">无特殊需求</option>
+            <option value="OFF">指定休假 (OFF)</option>
+            <option value="年假">年假</option>
+            <option value="病假">病假</option>
+            <option value="产假">产假/停排</option>
+            <option value="lock_work">锁定具体班次</option>
+          </select>
+        </div>
+        <div class="form-group hidden" id="rdTimeWrap">
+          <label>班次时间</label>
+          <input type="text" id="rdTime" placeholder="08:00-16:45" />
+        </div>
+        <div class="form-group hidden" id="rdCatWrap">
+          <label>岗位色块</label>
+          <select id="rdCat"></select>
+        </div>
+        <div class="form-group full hidden" id="rdNoteWrap">
+          <label>位置 / 产量文案</label>
+          <input type="text" id="rdNote" placeholder="选填" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('reqDayModal')">取消</button>
+        <button class="btn-primary" onclick="saveReqDay()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 岗位库新增/编辑弹窗 -->
+  <div class="modal-mask" id="posModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="posModalTitle">新增自定义岗位</div>
+        <button class="modal-close" onclick="closeModal('posModal')">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>岗位名称</label>
+          <input type="text" id="pmLabel" placeholder="例如：专项盘点 / 促销支持" />
+        </div>
+        <div class="form-group">
+          <label>背景颜色</label>
+          <input type="color" id="pmBg" value="#0891B2" style="height:36px;padding:2px;" />
+        </div>
+        <div class="form-group">
+          <label>文字颜色</label>
+          <input type="color" id="pmFg" value="#FFFFFF" style="height:36px;padding:2px;" />
+        </div>
+        <div class="form-group">
+          <label>默认起止时间</label>
+          <input type="text" id="pmTime" placeholder="10:00-18:45" />
+        </div>
+        <div class="form-group">
+          <label>默认可排人员范围</label>
+          <select id="pmScope"></select>
+        </div>
+        <div class="form-group full">
+          <label>默认任务文本</label>
+          <input type="text" id="pmNote" placeholder="例如：自用品盘点" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('posModal')">取消</button>
+        <button class="btn-primary" onclick="savePosModal()">保存岗位</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 坑位新增/编辑弹窗 -->
+  <div class="modal-mask" id="slotModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="slotModalTitle">编辑坑位</div>
+        <button class="modal-close" onclick="closeModal('slotModal')">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>星期</label>
+          <select id="smDay"></select>
+        </div>
+        <div class="form-group">
+          <label>岗位色块</label>
+          <select id="smCat" onchange="onSmCatChange()"></select>
+        </div>
+        <div class="form-group full">
+          <label>班次时间（自由填写）</label>
+          <input type="text" id="smTime" placeholder="08:00-16:45" />
+        </div>
+        <div class="form-group full">
+          <label>位置 / 产量文案</label>
+          <input type="text" id="smTitle" placeholder="填写岗位名称或备注" />
+        </div>
+        <div class="form-group">
+          <label>可排人员范围</label>
+          <select id="smScope"></select>
+        </div>
+        <div class="form-group">
+          <label>指定人员（可选）</label>
+          <select id="smAssignee"></select>
+        </div>
+        <div class="form-group">
+          <label>坑位数量</label>
+          <input type="number" min="1" max="10" id="smCount" value="1" />
+        </div>
+        <div class="form-group" style="justify-content:center;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:16px;">
+            <input type="checkbox" id="smIsLeadShift" /> 计入带班班次（仅带班坑位勾选）
+          </label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('slotModal')">取消</button>
+        <button class="btn-primary" onclick="saveSlotModal()">保存坑位</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 员工编辑弹窗 -->
+  <div class="modal-mask" id="empModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="empModalTitle">编辑员工</div>
+        <button class="modal-close" onclick="closeModal('empModal')">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>姓名（修改后全局同步）</label>
+          <input type="text" id="emName" />
+        </div>
+        <div class="form-group">
+          <label>性别</label>
+          <select id="emGender">
+            <option value="女">女</option>
+            <option value="男">男</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>角色分类</label>
+          <select id="emRole">
+            <option value="全职员工">全职员工</option>
+            <option value="技工">技工</option>
+            <option value="员工指导">员工指导</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>在岗状态</label>
+          <select id="emActive">
+            <option value="true">在岗</option>
+            <option value="false">产假/停排</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>可胜任技能（多选）</label>
+          <div class="check-grid" id="emSkillsBox"></div>
+        </div>
+        <div class="form-group full">
+          <label>主力优先技能（多选）</label>
+          <div class="check-grid" id="emPrefsBox"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('empModal')">取消</button>
+        <button class="btn-primary" onclick="saveEmpModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义规则弹窗 -->
+  <div class="modal-mask" id="ruleModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">添加自定义排班规则</div>
+        <button class="modal-close" onclick="closeModal('ruleModal')">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>规则类型</label>
+          <select id="rmType" onchange="onRmTypeChange()">
+            <option value="together">安排一起上班（同班搭配）</option>
+            <option value="no_overlap">避开同班（重叠时长限制）</option>
+            <option value="ban_cat">禁用某岗位</option>
+            <option value="ban_period">禁止某类班次</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>员工 A</label>
+          <select id="rmEmpA"></select>
+        </div>
+        <div class="form-group" id="rmEmpBWrap">
+          <label>员工 B</label>
+          <select id="rmEmpB"></select>
+        </div>
+        <div class="form-group" id="rmTgModeWrap">
+          <label>搭配方式</label>
+          <select id="rmTgMode">
+            <option value="same_period">同天同班段一起上班</option>
+            <option value="overlap_4h">同天重叠≥4小时</option>
+            <option value="same_day">同天出勤（不限班段）</option>
+            <option value="same_off_work">同休同上（同天上班且同天休）</option>
+          </select>
+        </div>
+        <div class="form-group" id="rmTgScopeWrap">
+          <label>生效日期</label>
+          <select id="rmTgScope"></select>
+        </div>
+        <div class="form-group" id="rmTgPrioWrap">
+          <label>优先级</label>
+          <select id="rmTgPrio">
+            <option value="must">必须满足</option>
+            <option value="prefer">尽量优先</option>
+          </select>
+        </div>
+        <div class="form-group hidden" id="rmMaxHWrap">
+          <label>最大允许重叠小时数</label>
+          <input type="number" min="0" max="12" step="0.5" id="rmMaxH" value="4" />
+        </div>
+        <div class="form-group hidden" id="rmBanCatWrap">
+          <label>禁用岗位</label>
+          <select id="rmBanCat"></select>
+        </div>
+        <div class="form-group hidden" id="rmBanPeriodWrap">
+          <label>禁止班次类型</label>
+          <select id="rmBanPeriod">
+            <option value="early">早班（开班&lt;09:00）</option>
+            <option value="evening">晚班（下班≥22:00）</option>
+            <option value="overnight">通宵班</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('ruleModal')">取消</button>
+        <button class="btn-primary" onclick="saveRuleModal()">添加规则</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 查找替换 / 改错字弹窗 -->
+  <div class="modal-mask" id="frModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">🔍 查找替换 / 批量修正错别字</div>
+        <button class="modal-close" onclick="closeModal('frModal')">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>查找内容</label>
+          <input type="text" id="frFind" placeholder="输入要查找的词或错别字" oninput="previewFindReplace()" />
+        </div>
+        <div class="form-group full">
+          <label>替换为</label>
+          <input type="text" id="frReplace" placeholder="输入替换后的正确文字" />
+        </div>
+        <div class="form-group full">
+          <label>应用范围</label>
+          <select id="frScope" onchange="previewFindReplace()">
+            <option value="all">全部（排班表 + 坑位模板 + 人员花名册）</option>
+            <option value="sched">仅当前排班表</option>
+            <option value="tpl">仅每日坑位模板</option>
+            <option value="emp">仅人员花名册</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <div id="frPreviewText" class="muted" style="padding:6px 10px;background:#F8FAFC;border-radius:6px;border:1px solid var(--border);">
+            请输入查找内容以实时预览命中条数
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('frModal')">取消</button>
+        <button class="btn-primary" onclick="executeFindReplace()">一键批量替换</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 高清长图弹窗 -->
+  <div class="modal-mask" id="imgModal">
+    <div class="modal wide">
+      <div class="modal-head">
+        <div class="modal-title">🖼 生成高清长图</div>
+        <button class="modal-close" onclick="closeModal('imgModal')">×</button>
+      </div>
+      <div class="flex">
+        <button class="btn-primary" onclick="drawSchedulePng(0, 2, '上半周_周六至周一')">上半周（周六-周一）</button>
+        <button class="btn-primary" onclick="drawSchedulePng(3, 6, '下半周_周二至周五')">下半周（周二-周五）</button>
+        <button class="btn-outline" onclick="drawSchedulePng(0, 6, '完整7天排班表')">完整7天总表</button>
+        <a id="pngDownload" class="btn btn-success hidden" download="排班表.png">⬇ 下载PNG图片</a>
+      </div>
+      <div class="muted" style="margin-top:6px;">纯原生 HTML5 Canvas 2倍高清渲染，可直接保存发至工作群。</div>
+      <div class="img-preview" id="imgPreview">
+        <div class="muted" style="padding:36px 0;">请选择上方范围生成高清图片</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重置默认确认弹窗 -->
+  <div class="modal-mask" id="resetModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <div class="modal-title">确认重置默认数据</div>
+        <button class="modal-close" onclick="closeModal('resetModal')">×</button>
+      </div>
+      <p style="font-size:13px;color:#334155;">重置将恢复初始排班表、155坑位默认模板、岗位库与32人档案，并清空自定义规则与需求，是否继续？</p>
+      <div class="modal-foot">
+        <button class="btn-outline" onclick="closeModal('resetModal')">取消</button>
+        <button class="btn-danger" onclick="confirmResetAll()">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    // ============================================================
+    // 1. 基础常量、16项可排人员范围与岗位库
+    // ============================================================
+    const STORAGE_KEY = 'sam_bakery_v5_clean';
+    const DAY_NAMES = ['星期六', '星期日', '星期一', '星期二', '星期三', '星期四', '星期五'];
+    const DAY_SHORT = ['周六', '周日', '周一', '周二', '周三', '周四', '周五'];
+    const QUICK_TIMES = [
+      '05:00-13:45', '06:00-14:45', '06:30-15:15', '07:00-15:45',
+      '07:30-16:15', '08:00-16:45', '10:00-18:45', '11:00-19:45',
+      '12:00-20:45', '13:00-21:45', '14:30-23:15', '22:00-06:45', '23:30-08:15'
+    ];
+
+    const SCOPE_OPTIONS = [
+      { id: 'lead',         label: '员工指导' },
+      { id: 'lead_or_tech', label: '员工指导 / 技工' },
+      { id: 'all',          label: '全体人员' },
+      { id: 'tech',         label: '技工全体' },
+      { id: 'male_tech',    label: '技工男生' },
+      { id: 'temp',         label: '测温主力' },
+      { id: 'temp_learn',   label: '测温学习' },
+      { id: 'pizza',        label: '披萨主力' },
+      { id: 'burger',       label: '汉堡主力' },
+      { id: 'thaw_fixed',   label: '缓化固定' },
+      { id: 'thaw',         label: '缓化固定+补位' },
+      { id: 'wash',         label: '刷槽主力' },
+      { id: 'front',        label: '前台主力' },
+      { id: 'cooked',       label: '熟岗主力' },
+      { id: 'roll',         label: '包卷可用' },
+      { id: 'assigned',     label: '指定人员' }
+    ];
+
+    const SKILL_DICT = [
+      '带班', '披萨', '汉堡', '测温', '测温学习', '缓化', '刷槽', '前台', '熟岗', '摆盘', '包卷', '清洁', '机动'
+    ];
+
+    const PERIOD_LABELS = {
+      any: '不限班段', early: '早班', mid: '中班', evening: '晚班', overnight: '通宵'
+    };
+
+    const TG_MODE_LABELS = {
+      same_period: '同天同班段一起上班',
+      overlap_4h: '同天重叠≥4小时',
+      same_day: '同天出勤（不限班段）',
+      same_off_work: '同休同上（同天上班且同天休）'
+    };
+
+    function scopeLabel(id) {
+      const f = SCOPE_OPTIONS.find(x => x.id === id);
+      return f ? f.label : '全体人员';
+    }
+
+    function createDefaultPositions() {
+      return [
+        { id: 'lead',   label: '带班',       bg: '#F8FAFC', fg: '#1E293B', defaultTime: '06:30-15:15', defaultNote: '带班',                   scope: 'lead',      builtin: true },
+        { id: 'pizza',  label: '披萨',       bg: '#E52217', fg: '#FFFFFF', defaultTime: '05:00-13:45', defaultNote: '披萨开档110',             scope: 'pizza',     builtin: true },
+        { id: 'burger', label: '汉堡',       bg: '#FFEB3B', fg: '#1E293B', defaultTime: '07:30-16:15', defaultNote: '汉堡400',                 scope: 'burger',    builtin: true },
+        { id: 'temp',   label: '测温',       bg: '#F97316', fg: '#1E293B', defaultTime: '08:00-16:45', defaultNote: '测温熟岗15点后补自用品',    scope: 'temp',      builtin: true },
+        { id: 'thaw',   label: '缓化/刷槽',   bg: '#1D70B8', fg: '#FFFFFF', defaultTime: '14:30-23:15', defaultNote: '缓化组+晚间机动',          scope: 'thaw',      builtin: true },
+        { id: 'front',  label: '前台配餐',   bg: '#8BC34A', fg: '#1E293B', defaultTime: '14:30-23:15', defaultNote: '前台打样+补自用品',        scope: 'front',     builtin: true },
+        { id: 'cooked', label: '熟岗',       bg: '#A16207', fg: '#FFFFFF', defaultTime: '11:00-19:45', defaultNote: '熟岗',                   scope: 'cooked',    builtin: true },
+        { id: 'plate',  label: '摆盘',       bg: '#FDE2CF', fg: '#1E293B', defaultTime: '08:00-16:45', defaultNote: '摆盘炸鸡派15点30后替休熟岗机动', scope: 'all', builtin: true },
+        { id: 'roll',   label: '大夜包卷',   bg: '#8DA2B8', fg: '#1E293B', defaultTime: '23:30-08:15', defaultNote: '大夜包卷600',             scope: 'roll',      builtin: true },
+        { id: 'clean',  label: '通宵清洁',   bg: '#E879F9', fg: '#1E293B', defaultTime: '22:00-06:45', defaultNote: '烤炉清洁',                scope: 'male_tech', builtin: true },
+        { id: 'flex',   label: '机动岗',     bg: '#0891B2', fg: '#FFFFFF', defaultTime: '10:00-18:45', defaultNote: '自用品盘点',              scope: 'tech',      builtin: true }
+      ];
+    }
+
+    // 完整 32 人花名册（15名技工完全一视同仁）
+    function createDefaultEmployees() {
+      const techFull  = ['披萨', '汉堡', '测温', '熟岗', '包卷', '摆盘', '前台', '清洁', '机动'];
+      const techLearn = ['披萨', '汉堡', '测温学习', '熟岗', '包卷', '摆盘', '前台', '清洁', '机动'];
+      return [
+        { id: 'e01', name: '张京瑞', role: '员工指导', gender: '男', active: true,  skills: ['带班', '摆盘', '前台', '披萨', '熟岗'], prefs: ['带班'] },
+        { id: 'e02', name: '胡静',   role: '员工指导', gender: '女', active: true,  skills: ['带班', '摆盘', '前台', '披萨', '熟岗'], prefs: ['带班'] },
+        { id: 'e03', name: '陈旭',   role: '员工指导', gender: '男', active: true,  skills: ['带班', '摆盘', '前台', '披萨', '熟岗'], prefs: ['带班'] },
+        { id: 'e04', name: '董有涛', role: '技工',     gender: '男', active: true,  skills: [...techFull, '缓化'], prefs: ['测温', '缓化'] },
+        { id: 'e05', name: '王月新', role: '技工',     gender: '男', active: true,  skills: [...techFull, '缓化'], prefs: ['测温', '缓化'] },
+        { id: 'e06', name: '马豪',   role: '技工',     gender: '男', active: true,  skills: [...techFull],         prefs: ['汉堡', '前台', '机动'] },
+        { id: 'e07', name: '王晓昕', role: '技工',     gender: '女', active: true,  skills: [...techFull],         prefs: ['汉堡', '前台'] },
+        { id: 'e08', name: '陈艺',   role: '技工',     gender: '女', active: true,  skills: [...techFull],         prefs: ['测温', '汉堡', '前台'] },
+        { id: 'e09', name: '李影',   role: '技工',     gender: '女', active: true,  skills: [...techFull],         prefs: ['测温', '汉堡', '前台'] },
+        { id: 'e10', name: '刘晓博', role: '技工',     gender: '女', active: true,  skills: [...techFull],         prefs: ['测温'] },
+        { id: 'e11', name: '刘焕磊', role: '技工',     gender: '男', active: true,  skills: [...techFull, '缓化'], prefs: ['测温', '缓化'] },
+        { id: 'e12', name: '韩凤',   role: '技工',     gender: '女', active: true,  skills: [...techFull],         prefs: ['披萨'] },
+        { id: 'e13', name: '李金芳', role: '全职员工', gender: '女', active: true,  skills: ['披萨', '包卷', '摆盘'], prefs: ['包卷', '披萨'] },
+        { id: 'e14', name: '刘金梦', role: '技工',     gender: '女', active: true,  skills: [...techLearn],        prefs: ['汉堡', '前台', '测温学习'] },
+        { id: 'e15', name: '刘安宁', role: '全职员工', gender: '女', active: true,  skills: ['刷槽', '披萨', '摆盘'], prefs: ['刷槽'] },
+        { id: 'e16', name: '李虹雨', role: '全职员工', gender: '女', active: false, skills: ['摆盘', '前台'],         prefs: [] },
+        { id: 'e17', name: '刘国栋', role: '技工',     gender: '男', active: true,  skills: [...techFull],         prefs: ['测温'] },
+        { id: 'e18', name: '赵传泽', role: '全职员工', gender: '男', active: true,  skills: ['缓化', '刷槽', '摆盘'], prefs: ['缓化'] },
+        { id: 'e19', name: '白宝美', role: '技工',     gender: '女', active: true,  skills: [...techLearn],        prefs: ['测温学习', '包卷', '披萨'] },
+        { id: 'e20', name: '邵一鸣', role: '全职员工', gender: '女', active: true,  skills: ['前台', '摆盘'],         prefs: ['前台'] },
+        { id: 'e21', name: '孙美玉', role: '全职员工', gender: '女', active: true,  skills: ['刷槽', '披萨', '摆盘'], prefs: ['刷槽'] },
+        { id: 'e22', name: '高跃然', role: '全职员工', gender: '女', active: true,  skills: ['前台', '摆盘'],         prefs: ['前台'] },
+        { id: 'e23', name: '赵文全', role: '全职员工', gender: '男', active: true,  skills: ['缓化', '摆盘'],         prefs: ['缓化'] },
+        { id: 'e24', name: '朱榕',   role: '全职员工', gender: '女', active: true,  skills: ['前台', '汉堡', '摆盘'], prefs: ['前台', '汉堡'] },
+        { id: 'e25', name: '佀芳',   role: '全职员工', gender: '女', active: true,  skills: ['前台', '摆盘'],         prefs: ['前台'] },
+        { id: 'e26', name: '王莹',   role: '全职员工', gender: '女', active: true,  skills: ['披萨', '摆盘'],         prefs: ['披萨'] },
+        { id: 'e27', name: '赵丽敏', role: '全职员工', gender: '女', active: true,  skills: ['前台', '汉堡', '摆盘'], prefs: ['汉堡', '前台'] },
+        { id: 'e28', name: '靳梦晓', role: '技工',     gender: '女', active: true,  skills: [...techLearn],        prefs: ['前台', '测温学习'] },
+        { id: 'e29', name: '唐杰',   role: '技工',     gender: '女', active: true,  skills: [...techFull],         prefs: ['测温', '汉堡'] },
+        { id: 'e30', name: '王海燕', role: '全职员工', gender: '女', active: true,  skills: ['熟岗', '披萨', '包卷', '摆盘'], prefs: ['熟岗'] },
+        { id: 'e31', name: '王淑丽', role: '全职员工', gender: '女', active: true,  skills: ['熟岗', '披萨', '包卷', '摆盘'], prefs: ['熟岗', '包卷'] },
+        { id: 'e32', name: '相飞宇', role: '技工',     gender: '女', active: true,  skills: [...techLearn],        prefs: ['汉堡', '测温学习'] }
+      ];
+    }
+
+    // 155/155 精准默认每日坑位模板：23+23+22+21+21+22+23 = 155
+    let slSeq = 1;
+    function sl(category, time, title, scope, count = 1, opts = {}) {
+      return {
+        id: 'sl_' + (slSeq++),
+        category, time, title, scope, count,
+        defaultAssignee: opts.defaultAssignee || '',
+        isLeadShift: opts.isLeadShift !== undefined ? opts.isLeadShift : (category === 'lead')
+      };
+    }
+
+    function createDefaultTemplates() {
+      slSeq = 1;
+      return [
+        // 周六 (23)
+        [
+          sl('lead',   '06:30-15:15', '带班', 'lead', 1),
+          sl('lead',   '14:30-23:15', '带班', 'lead', 1),
+          sl('pizza',  '05:00-13:45', '披萨开档110', 'pizza', 1),
+          sl('pizza',  '07:00-15:45', '披萨110', 'pizza', 1),
+          sl('pizza',  '10:00-18:45', '披萨110', 'pizza', 1),
+          sl('pizza',  '14:30-23:15', '披萨打烊110', 'pizza', 1),
+          sl('burger', '07:30-16:15', '汉堡400', 'burger', 1),
+          sl('burger', '14:30-23:15', '汉堡打烊400+报损', 'burger', 1),
+          sl('temp',   '08:00-16:45', '测温熟岗15点后补自用品', 'temp', 1),
+          sl('temp',   '14:30-23:15', '晚测温熟岗打样', 'temp', 1),
+          sl('thaw',   '06:00-14:45', '缓化组+午高峰机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '缓化组+晚间机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '刷槽、刷地+晚班替饭', 'wash', 1),
+          sl('front',  '06:30-15:15', '开档酸奶96提拉72', 'front', 1),
+          sl('front',  '07:00-15:45', '大堂开档、串串120', 'front', 1),
+          sl('front',  '14:30-23:15', '前台打样+补自用品', 'front', 2),
+          sl('cooked', '11:00-19:45', '熟岗', 'cooked', 1),
+          sl('cooked', '12:00-20:45', '熟岗+测温学习', 'temp_learn', 1),
+          sl('plate',  '08:00-16:45', '摆盘炸鸡派15点30后替休熟岗机动', 'all', 1),
+          sl('roll',   '05:00-13:45', '开档卷560', 'roll', 1),
+          sl('roll',   '23:30-08:15', '大夜包卷600', 'roll', 2)
+        ],
+        // 周日 (23)
+        [
+          sl('lead',   '06:30-15:15', '带班', 'lead', 1),
+          sl('lead',   '14:30-23:15', '带班', 'lead', 1),
+          sl('pizza',  '05:00-13:45', '披萨开档110', 'pizza', 1),
+          sl('pizza',  '07:00-15:45', '披萨110', 'pizza', 1),
+          sl('pizza',  '14:30-23:15', '披萨打烊110', 'pizza', 1),
+          sl('flex',   '10:00-18:45', '自用品盘点', 'assigned', 1, { defaultAssignee: '马豪' }),
+          sl('burger', '07:30-16:15', '汉堡400', 'burger', 1),
+          sl('burger', '14:30-23:15', '汉堡打烊400+报损', 'burger', 1),
+          sl('temp',   '08:00-16:45', '测温熟岗15点后补自用品', 'temp', 1),
+          sl('temp',   '14:30-23:15', '晚测温熟岗打样', 'temp', 1),
+          sl('thaw',   '06:00-14:45', '缓化组+午高峰机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '缓化组+晚间机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '刷槽、刷地+晚班替饭', 'wash', 1),
+          sl('front',  '06:30-15:15', '开档酸奶96提拉72', 'front', 1),
+          sl('front',  '07:00-15:45', '大堂开档、串串120', 'front', 1),
+          sl('front',  '14:30-23:15', '前台打样+补自用品', 'front', 2),
+          sl('cooked', '12:00-20:45', '熟岗', 'cooked', 1),
+          sl('cooked', '11:00-19:45', '熟岗+测温学习', 'temp_learn', 1),
+          sl('plate',  '08:00-16:45', '摆盘炸鸡派15点30后替休熟岗机动', 'all', 1),
+          sl('plate',  '14:30-23:15', '摆盘打烊+协助前台打烊', 'all', 1),
+          sl('roll',   '23:30-08:15', '大夜包卷800', 'roll', 1),
+          sl('clean',  '22:00-06:45', '可乐机、制冰机、冰淇淋地漏、空调、汉堡披萨台过滤网', 'male_tech', 1)
+        ],
+        // 周一 (22)
+        [
+          sl('lead',   '06:30-15:15', '带班', 'lead', 1),
+          sl('lead',   '14:30-23:15', '带班', 'lead', 1),
+          sl('pizza',  '05:00-13:45', '披萨开档100', 'pizza', 1),
+          sl('pizza',  '10:00-18:45', '披萨110', 'pizza', 1),
+          sl('pizza',  '14:30-23:15', '披萨打烊100', 'pizza', 1),
+          sl('burger', '07:30-16:15', '汉堡400', 'burger', 1),
+          sl('burger', '14:30-23:15', '汉堡打烊400+报损', 'burger', 1),
+          sl('temp',   '08:00-16:45', '测温熟岗15点后补自用品', 'temp', 1),
+          sl('temp',   '14:30-23:15', '晚测温熟岗打样', 'temp', 1),
+          sl('thaw',   '06:00-14:45', '缓化组+午高峰机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '缓化组+晚间机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '刷槽、刷地+晚班替饭', 'wash', 1),
+          sl('front',  '06:30-15:15', '开档酸奶60提拉36+大堂开档', 'front', 1),
+          sl('front',  '10:00-18:45', '前台替休', 'front', 1),
+          sl('front',  '14:30-23:15', '前台打样+补自用品', 'front', 2),
+          sl('cooked', '11:00-19:45', '熟岗', 'cooked', 1),
+          sl('plate',  '08:00-16:45', '摆盘炸鸡派15点30后替休熟岗机动', 'all', 1),
+          sl('plate',  '14:30-23:15', '摆盘打烊+协助前台打烊', 'all', 1),
+          sl('roll',   '13:00-21:45', '卷打烊560', 'roll', 1),
+          sl('clean',  '22:00-06:45', '烤炉清洁', 'male_tech', 1),
+          sl('clean',  '22:00-06:45', '烤炉清洁', 'tech', 1)
+        ],
+        // 周二 (21)
+        [
+          sl('lead',   '06:30-15:15', '带班', 'lead', 1),
+          sl('lead',   '14:30-23:15', '带班', 'lead', 1),
+          sl('pizza',  '05:00-13:45', '披萨开档110', 'pizza', 1),
+          sl('pizza',  '10:00-18:45', '披萨128', 'pizza', 1),
+          sl('pizza',  '14:30-23:15', '披萨打烊110', 'pizza', 1),
+          sl('burger', '07:30-16:15', '汉堡400', 'burger', 1),
+          sl('burger', '14:30-23:15', '汉堡打烊400+报损', 'burger', 1),
+          sl('temp',   '08:00-16:45', '测温熟岗15点后补自用品', 'temp', 1),
+          sl('temp',   '14:30-23:15', '晚测温熟岗打样', 'temp', 1),
+          sl('thaw',   '06:00-14:45', '缓化组+午高峰机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '缓化组+晚间机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '刷槽、刷地+晚班替饭', 'wash', 1),
+          sl('front',  '06:30-15:15', '开档酸奶60提拉36+大堂开档', 'front', 1),
+          sl('front',  '10:00-18:45', '前台替休', 'front', 1),
+          sl('front',  '14:30-23:15', '前台打样+补自用品', 'front', 2),
+          sl('cooked', '11:00-19:45', '熟岗', 'cooked', 1),
+          sl('plate',  '08:00-16:45', '摆盘炸鸡派15点30后替休熟岗机动', 'all', 1),
+          sl('plate',  '14:30-23:15', '摆盘打烊+协助前台打烊', 'all', 1),
+          sl('roll',   '05:00-13:45', '开档卷560', 'roll', 1),
+          sl('roll',   '23:30-08:15', '大夜包卷600', 'roll', 1)
+        ],
+        // 周三 (21)
+        [
+          sl('lead',   '06:30-15:15', '带班', 'lead', 1),
+          sl('lead',   '14:30-23:15', '带班', 'lead', 1),
+          sl('pizza',  '05:00-13:45', '披萨开档110', 'pizza', 1),
+          sl('pizza',  '10:00-18:45', '披萨128', 'pizza', 1),
+          sl('pizza',  '14:30-23:15', '披萨打烊110', 'pizza', 1),
+          sl('burger', '07:30-16:15', '汉堡400', 'burger', 1),
+          sl('burger', '14:30-23:15', '汉堡打烊400+报损', 'burger', 1),
+          sl('temp',   '08:00-16:45', '测温熟岗补自用品', 'temp', 1),
+          sl('temp',   '14:30-23:15', '晚测温熟岗打样', 'temp', 1),
+          sl('thaw',   '06:00-14:45', '缓化组+午高峰机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '缓化组+晚间机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '刷槽、刷地+晚班替饭', 'wash', 1),
+          sl('front',  '06:30-15:15', '开档酸奶60提拉36+大堂开档', 'front', 1),
+          sl('front',  '10:00-18:45', '前台替休', 'front', 1),
+          sl('front',  '14:30-23:15', '前台打样+补自用品', 'front', 2),
+          sl('cooked', '11:00-19:45', '熟岗', 'cooked', 1),
+          sl('plate',  '08:00-16:45', '摆盘炸鸡派15点30后替休熟岗机动', 'all', 1),
+          sl('plate',  '14:30-23:15', '摆盘打烊+协助前台打烊', 'all', 2),
+          sl('roll',   '23:30-08:15', '大夜包卷600', 'roll', 1)
+        ],
+        // 周四 (22)
+        [
+          sl('lead',   '06:30-15:15', '带班', 'lead', 1),
+          sl('lead',   '14:30-23:15', '带班', 'lead', 1),
+          sl('lead',   '06:30-15:15', '排班提问+披萨', 'assigned', 1, { defaultAssignee: '胡静', isLeadShift: false }),
+          sl('pizza',  '05:00-13:45', '披萨开档110', 'pizza', 1),
+          sl('pizza',  '10:00-18:45', '披萨110', 'pizza', 1),
+          sl('pizza',  '14:30-23:15', '披萨打烊110', 'pizza', 1),
+          sl('burger', '07:30-16:15', '汉堡400', 'burger', 1),
+          sl('burger', '14:30-23:15', '汉堡打烊400+报损', 'burger', 1),
+          sl('temp',   '08:00-16:45', '测温熟岗15点后补自用品', 'temp', 1),
+          sl('temp',   '14:30-23:15', '晚测温熟岗打样', 'temp', 1),
+          sl('thaw',   '06:00-14:45', '缓化组', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '缓化组+晚间机动', 'thaw', 2),
+          sl('thaw',   '14:30-23:15', '刷槽、刷地+晚班替饭', 'wash', 1),
+          sl('front',  '06:30-15:15', '开档酸奶60提拉36+大堂开档', 'front', 1),
+          sl('front',  '10:00-18:45', '前台替休', 'front', 1),
+          sl('front',  '14:30-23:15', '前台打样+补自用品', 'front', 2),
+          sl('cooked', '11:00-19:45', '熟岗', 'cooked', 1),
+          sl('plate',  '08:00-16:45', '摆盘炸鸡派15点30后替休熟岗机动', 'all', 1),
+          sl('plate',  '14:30-23:15', '摆盘打烊+协助前台打烊', 'all', 1),
+          sl('roll',   '23:30-08:15', '大夜包卷600', 'roll', 1)
+        ],
+        // 周五 (23)
+        [
+          sl('lead',   '06:30-15:15', '带班', 'lead', 1),
+          sl('lead',   '14:30-23:15', '带班', 'lead', 1),
+          sl('pizza',  '05:00-13:45', '披萨开档110', 'pizza', 1),
+          sl('pizza',  '07:00-15:45', '披萨150', 'pizza', 1),
+          sl('pizza',  '10:00-18:45', '披萨150', 'pizza', 1),
+          sl('pizza',  '14:30-23:15', '披萨打烊110', 'pizza', 1),
+          sl('burger', '07:30-16:15', '汉堡400', 'burger', 1),
+          sl('burger', '14:30-23:15', '汉堡打烊400+报损', 'burger', 1),
+          sl('temp',   '08:00-16:45', '测温熟岗补自用品', 'temp', 1),
+          sl('temp',   '14:30-23:15', '晚测温熟岗打样', 'temp', 1),
+          sl('thaw',   '06:00-14:45', '缓化组', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '缓化组+晚间熟岗机动', 'thaw', 1),
+          sl('thaw',   '14:30-23:15', '刷槽、刷地+晚班替饭', 'wash', 1),
+          sl('front',  '06:30-15:15', '开档酸奶60提拉36+大堂开档', 'front', 1),
+          sl('front',  '10:00-18:45', '前台替休', 'front', 1),
+          sl('front',  '14:30-23:15', '前台打样+补自用品', 'front', 2),
+          sl('cooked', '11:00-19:45', '熟岗', 'cooked', 1),
+          sl('cooked', '12:00-20:45', '熟岗+测温学习', 'temp_learn', 1),
+          sl('plate',  '08:00-16:45', '摆盘炸鸡派15点30后替休熟岗机动', 'all', 1),
+          sl('plate',  '14:30-23:15', '摆盘打烊+协助前台打烊', 'all', 1),
+          sl('roll',   '23:30-08:15', '大夜包卷600', 'roll', 2)
+        ]
+      ];
+    }
+
+    // ============================================================
+    // 2. 状态管理与持久化
+    // ============================================================
+    let state = {
+      weekStart: '2026-12-19',
+      positions: [],
+      employees: [],
+      templates: [],
+      schedule: {},
+      requests: {},
+      posRequests: [],   // { id, kind:'day'|'week', empId, day, category, period, priority, note }
+      customRules: []    // { id, type:'together'|'no_overlap'|'ban_cat'|'ban_period', empA, empB, mode, scope, priority, maxH, banCat, banPeriod, enabled }
+    };
+
+    let activeTplDay = 0;
+    let conflictsCache = [];
+    let cellCtx = null;
+    let reqDayCtx = null;
+    let slotCtx = null;
+    let posEditId = null;
+    let empEditId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = Object.assign(state, JSON.parse(raw));
+      } catch (e) {}
+      if (!Array.isArray(state.positions) || !state.positions.length) state.positions = createDefaultPositions();
+      if (!Array.isArray(state.employees) || !state.employees.length) state.employees = createDefaultEmployees();
+      if (!Array.isArray(state.templates) || state.templates.length !== 7) state.templates = createDefaultTemplates();
+      if (!Array.isArray(state.posRequests)) state.posRequests = [];
+      if (!Array.isArray(state.customRules)) state.customRules = [];
+      if (!state.requests) state.requests = {};
+      if (!state.schedule) state.schedule = {};
+      ensureMaps();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { toast('本地存储空间不足', 'warn'); }
+    }
+
+    function ensureMaps() {
+      state.employees.forEach(emp => {
+        if (!Array.isArray(emp.skills)) emp.skills = [];
+        if (!Array.isArray(emp.prefs)) emp.prefs = [];
+        if (!Array.isArray(state.schedule[emp.id]) || state.schedule[emp.id].length !== 7) {
+          state.schedule[emp.id] = Array.from({ length: 7 }, () =>
+            !emp.active
+              ? { type: '产假', title: '产假', category: '', time: '', locked: true }
+              : { type: 'OFF', title: 'OFF', category: '', time: '' }
+          );
+        }
+        if (!state.requests[emp.id]) {
+          state.requests[emp.id] = { days: {}, prevConsec: 0, prevFriType: 'OFF', prevOnConsec: 0 };
+        }
+      });
+    }
+
+    function getPos(id) {
+      return state.positions.find(p => p.id === id) || { id: id || 'lead', label: '其他', bg: '#F8FAFC', fg: '#1E293B', scope: 'all' };
+    }
+
+    function getCellColors(cell) {
+      if (!cell || cell.type === 'OFF') return { bg: '#FFFFFF', fg: '#94A3B8' };
+      if (cell.type !== 'work') return { bg: '#FCE7F3', fg: '#9D174D' };
+      const p = getPos(cell.category);
+      return { bg: p.bg, fg: p.fg };
+    }
+
+    // ============================================================
+    // 3. 时间计算、班段判断与16项范围匹配
+    // ============================================================
+    function parseMin(str) {
+      if (!str || !String(str).includes(':')) return null;
+      const p = String(str).trim().split(':');
+      const h = Number(p[0]), m = Number(p[1]);
+      if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+      return h * 60 + m;
+    }
+
+    function fmtMin(min) {
+      const m = ((min % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    }
+
+    function parseTimeRange(timeStr) {
+      if (!timeStr || !String(timeStr).includes('-')) return null;
+      const parts = String(timeStr).replace(/—|–|~|至/g, '-').split('-');
+      if (parts.length < 2) return null;
+      const s = parseMin(parts[0]);
+      let e = parseMin(parts[1]);
+      if (s === null || e === null) return null;
+      let isOvernight = false;
+      if (e <= s || s >= 21 * 60) {
+        if (e <= s) e += 1440;
+        isOvernight = true;
+      }
+      const grossH = (e - s) / 60;
+      const netH = grossH >= 6 ? Math.max(0, grossH - 0.75) : grossH;
+      const isEvening = !isOvernight && e >= 22 * 60;
+      const period = isOvernight ? 'overnight' : (isEvening ? 'evening' : (s < 9 * 60 ? 'early' : 'mid'));
+      return {
+        start: fmtMin(s), end: fmtMin(e),
+        startMin: s, endMin: e,
+        isOvernight, isEvening, period,
+        grossH, netH,
+        text: `${fmtMin(s)}-${fmtMin(e)}`
+      };
+    }
+
+    function overlapMin(t1, t2) {
+      const r1 = parseTimeRange(t1), r2 = parseTimeRange(t2);
+      if (!r1 || !r2) return 0;
+      return Math.max(0, Math.min(r1.endMin, r2.endMin) - Math.max(r1.startMin, r2.startMin));
+    }
+
+    function addDays(dateStr, n) {
+      const d = new Date(dateStr + 'T12:00:00');
+      d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function shortMd(dateStr, n) {
+      return addDays(dateStr, n).slice(5).replace('-', '/');
+    }
+
+    function expandDaySlots(day) {
+      const out = [];
+      (state.templates[day] || []).forEach(s => {
+        const cnt = Math.max(1, Number(s.count) || 1);
+        for (let i = 0; i < cnt; i++) out.push(s);
+      });
+      return out;
+    }
+
+    function matchesScope(emp, scope) {
+      if (!emp.active) return false;
+      const sk = emp.skills || [];
+      switch (scope) {
+        case 'lead':         return emp.role === '员工指导' || sk.includes('带班');
+        case 'lead_or_tech': return emp.role === '员工指导' || emp.role === '技工';
+        case 'all':          return true;
+        case 'tech':         return emp.role === '技工';
+        case 'male_tech':    return emp.role === '技工' && emp.gender === '男';
+        case 'temp':         return sk.includes('测温') && !sk.includes('测温学习');
+        case 'temp_learn':   return sk.includes('测温学习');
+        case 'pizza':        return sk.includes('披萨') || emp.role === '技工';
+        case 'burger':       return sk.includes('汉堡') || emp.role === '技工';
+        case 'thaw_fixed':   return emp.role === '全职员工' && sk.includes('缓化');
+        case 'thaw':         return sk.includes('缓化');
+        case 'wash':         return sk.includes('刷槽') || emp.role === '技工';
+        case 'front':        return sk.includes('前台') || emp.role === '技工';
+        case 'cooked':       return sk.includes('熟岗') || emp.role === '技工';
+        case 'roll':         return sk.includes('包卷') || emp.role === '技工';
+        case 'assigned':     return true;
+        default:             return true;
+      }
+    }
+
+    // ============================================================
+    // 4. 岗位需求与自定义规则实时评估
+    // ============================================================
+    function evalPosRequestStatus(pr, sched) {
+      const row = (sched || state.schedule)[pr.empId] || [];
+      if (pr.kind === 'day') {
+        const c = row[pr.day];
+        if (!c || c.type !== 'work') return { ok: false, text: '未出勤' };
+        if (c.category !== pr.category) return { ok: false, text: `当前为${getPos(c.category).label}` };
+        if (pr.period && pr.period !== 'any') {
+          const tr = parseTimeRange(c.time);
+          if (!tr || tr.period !== pr.period) return { ok: false, text: `班段不符(${PERIOD_LABELS[tr?.period] || '-'})` };
+        }
+        return { ok: true, text: '已满足' };
+      } else {
+        let hit = 0;
+        row.forEach(c => { if (c && c.type === 'work' && c.category === pr.category) hit++; });
+        return { ok: hit > 0, text: hit > 0 ? `本周已排 ${hit} 次` : '本周未排该岗' };
+      }
+    }
+
+    function evalRuleStatus(r, sched) {
+      const sc = sched || state.schedule;
+      const rowA = sc[r.empA] || [];
+      const rowB = sc[r.empB] || [];
+
+      if (r.type === 'together') {
+        const days = r.scope === 'all' ? [0, 1, 2, 3, 4, 5, 6] : [Number(r.scope)];
+        let matchDays = 0, bothOff = 0, mismatchDays = 0;
+        days.forEach(d => {
+          const cA = rowA[d], cB = rowB[d];
+          const wA = cA && cA.type === 'work', wB = cB && cB.type === 'work';
+          if (r.mode === 'same_off_work') {
+            if (wA && wB) matchDays++;
+            else if (!wA && !wB) bothOff++;
+            else mismatchDays++;
+          } else if (wA && wB) {
+            if (r.mode === 'same_day') matchDays++;
+            else if (r.mode === 'same_period') {
+              const pA = parseTimeRange(cA.time)?.period;
+              const pB = parseTimeRange(cB.time)?.period;
+              if (pA && pA === pB) matchDays++;
+            } else if (r.mode === 'overlap_4h') {
+              if (overlapMin(cA.time, cB.time) >= 240) matchDays++;
+            }
+          }
+        });
+        if (r.mode === 'same_off_work') {
+          const ok = mismatchDays === 0;
+          return { ok, matchDays, text: ok ? `同上${matchDays}天·同休${bothOff}天` : `同上${matchDays}天·错开${mismatchDays}天` };
+        }
+        const ok = r.scope === 'all' ? matchDays >= 3 : matchDays >= 1;
+        return { ok, matchDays, text: `一起上班 ${matchDays} 天` };
+      }
+
+      if (r.type === 'no_overlap') {
+        let bad = 0;
+        for (let d = 0; d < 7; d++) {
+          const cA = rowA[d], cB = rowB[d];
+          if (cA?.type === 'work' && cB?.type === 'work' && overlapMin(cA.time, cB.time) > (Number(r.maxH) || 0) * 60) bad++;
+        }
+        return { ok: bad === 0, text: bad === 0 ? '已达标' : `冲突 ${bad} 天` };
+      }
+
+      if (r.type === 'ban_cat') {
+        let bad = 0;
+        rowA.forEach(c => { if (c?.type === 'work' && c.category === r.banCat) bad++; });
+        return { ok: bad === 0, text: bad === 0 ? '已达标' : `违规 ${bad} 次` };
+      }
+
+      if (r.type === 'ban_period') {
+        let bad = 0;
+        rowA.forEach(c => { if (c?.type === 'work' && parseTimeRange(c.time)?.period === r.banPeriod) bad++; });
+        return { ok: bad === 0, text: bad === 0 ? '已达标' : `违规 ${bad} 次` };
+      }
+
+      return { ok: true, text: '已达标' };
+    }
+
+    // ============================================================
+    // 5. 实时红线合规校验引擎
+    // ============================================================
+    function validateAll() {
+      const list = [];
+      const empMap = {};
+      state.employees.forEach(e => empMap[e.id] = e);
+
+      state.employees.forEach(emp => {
+        const row = state.schedule[emp.id] || [];
+        const req = state.requests[emp.id] || {};
+        let workDays = 0, leaveDays = 0;
+        let consec = Number(req.prevConsec) || 0;
+        let onConsec = Number(req.prevOnConsec) || (req.prevFriType === '通宵' ? 1 : 0);
+        let prevType = req.prevFriType || 'OFF';
+
+        for (let d = 0; d < 7; d++) {
+          const c = row[d];
+          const isWork = c && c.type === 'work';
+          const tr = isWork ? parseTimeRange(c.time) : null;
+          const isOn = !!(tr && tr.isOvernight);
+          const isEv = !!(tr && tr.isEvening);
+
+          if (isWork) {
+            workDays++;
+            consec++;
+            if (consec >= 7) {
+              list.push({ level: 'err', empId: emp.id, day: d, msg: `${emp.name} ${DAY_SHORT[d]}连续上班已达${consec}天` });
+            }
+            if (prevType === '晚班' && !isOn && tr && tr.startMin < 12 * 60) {
+              list.push({ level: 'err', empId: emp.id, day: d, msg: `${emp.name} ${DAY_SHORT[d]}晚班次日早于12:00(${tr.start})` });
+            }
+            if (prevType === '通宵' && !isOn) {
+              list.push({ level: 'err', empId: emp.id, day: d, msg: `${emp.name} ${DAY_SHORT[d]}通宵次日未休息` });
+            }
+            if (isOn) {
+              onConsec++;
+              if (onConsec >= 3) {
+                list.push({ level: 'err', empId: emp.id, day: d, msg: `${emp.name} ${DAY_SHORT[d]}通宵连排第${onConsec}天` });
+              }
+            } else {
+              onConsec = 0;
+            }
+            if (c.category === 'temp' && (emp.skills || []).includes('测温学习') && !String(c.title).includes('学习')) {
+              list.push({ level: 'err', empId: emp.id, day: d, msg: `${emp.name} 测温学习阶段不可独立排正式测温` });
+            }
+            prevType = isOn ? '通宵' : (isEv ? '晚班' : '白班');
+          } else {
+            if (c && c.type !== 'OFF') leaveDays++;
+            consec = 0;
+            onConsec = 0;
+            prevType = 'OFF';
+          }
+        }
+
+        if (emp.active) {
+          const targetWork = Math.max(0, 5 - leaveDays);
+          if (workDays > targetWork) {
+            list.push({ level: 'err', empId: emp.id, day: 6, msg: `${emp.name} 本周出勤${workDays}天（超${targetWork}天上限）` });
+          } else if (workDays < targetWork) {
+            list.push({ level: 'warn', empId: emp.id, day: 6, msg: `${emp.name} 本周出勤${workDays}天（少于${targetWork}天）` });
+          }
+        }
+      });
+
+      // 自定义规则校验
+      (state.customRules || []).forEach(r => {
+        if (r.enabled === false) return;
+        const eA = empMap[r.empA], eB = empMap[r.empB];
+        if (!eA) return;
+        for (let d = 0; d < 7; d++) {
+          const cA = (state.schedule[r.empA] || [])[d];
+          if (r.type === 'no_overlap' && eB) {
+            const cB = (state.schedule[r.empB] || [])[d];
+            if (cA?.type === 'work' && cB?.type === 'work') {
+              const ov = overlapMin(cA.time, cB.time);
+              if (ov > (Number(r.maxH) || 0) * 60) {
+                list.push({ level: 'err', empId: r.empA, day: d, msg: `${DAY_SHORT[d]} ${eA.name}与${eB.name}重叠${(ov / 60).toFixed(1)}h` });
+              }
+            }
+          } else if (r.type === 'ban_cat' && cA?.type === 'work' && cA.category === r.banCat) {
+            list.push({ level: 'err', empId: r.empA, day: d, msg: `${DAY_SHORT[d]} ${eA.name}触发禁用岗位规则` });
+          } else if (r.type === 'ban_period' && cA?.type === 'work' && parseTimeRange(cA.time)?.period === r.banPeriod) {
+            list.push({ level: 'err', empId: r.empA, day: d, msg: `${DAY_SHORT[d]} ${eA.name}触发禁止${PERIOD_LABELS[r.banPeriod]}规则` });
+          }
+        }
+        if (r.type === 'together' && eB) {
+          const st = evalRuleStatus(r, state.schedule);
+          if (!st.ok) {
+            list.push({ level: r.priority === 'must' ? 'warn' : 'warn', empId: r.empA, day: r.scope === 'all' ? 0 : Number(r.scope), msg: `同班搭配未达标：${eA.name}+${eB.name}（${st.text}）` });
+          }
+        }
+      });
+
+      // 岗位需求校验
+      (state.posRequests || []).forEach(pr => {
+        const e = empMap[pr.empId];
+        if (!e) return;
+        const st = evalPosRequestStatus(pr, state.schedule);
+        if (!st.ok) {
+          list.push({ level: 'warn', empId: pr.empId, day: pr.kind === 'day' ? pr.day : 0, msg: `岗位需求未满足：${e.name} ${pr.kind === 'day' ? DAY_SHORT[pr.day] : '本周'} ${getPos(pr.category).label}` });
+        }
+      });
+
+      conflictsCache = list;
+      return list;
+    }
+
+    // ============================================================
+    // 6. 多轮随机重启自动排班引擎（含带班、岗位需求、一起上班协同求解）
+    // ============================================================
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function runAutoSchedule() {
+      ensureMaps();
+      const t0 = performance.now();
+      const ITERS = 40;
+      let best = null, bestScore = Infinity;
+
+      for (let i = 0; i < ITERS; i++) {
+        const trial = buildTrial();
+        const sc = evalTrial(trial);
+        if (sc < bestScore) { bestScore = sc; best = trial; }
+      }
+
+      state.schedule = best;
+      saveState();
+      refreshBoard();
+      const ms = Math.round(performance.now() - t0);
+      const errs = conflictsCache.filter(c => c.level === 'err').length;
+      const warns = conflictsCache.filter(c => c.level === 'warn').length;
+      toast(`自动排班完成（${ms}ms）：红线冲突 ${errs}，提醒 ${warns}`, errs === 0 ? 'ok' : 'warn');
+    }
+
+    function slotPriority(s) {
+      if (s.defaultAssignee) return 0;
+      if (s.isLeadShift) return 1;
+      if (s.category === 'clean') return 2;
+      if (s.category === 'roll' && parseTimeRange(s.time)?.isOvernight) return 3;
+      if (s.scope === 'temp') return 4;
+      if (s.scope === 'temp_learn') return 5;
+      if (s.scope === 'thaw' || s.scope === 'thaw_fixed') return 6;
+      if (s.scope === 'wash') return 7;
+      if (s.category === 'burger' || s.category === 'pizza') return 8;
+      if (s.category === 'front' || s.category === 'cooked' || s.category === 'roll' || s.category === 'flex') return 9;
+      return 10;
+    }
+
+    function buildTrial() {
+      const sched = {};
+      const wc = {}, lc = {}, nc = {}, oc = {}, wkndc = {};
+      const activeEmps = state.employees.filter(e => e.active);
+      const togetherRules = (state.customRules || []).filter(r => r.enabled !== false && r.type === 'together');
+
+      state.employees.forEach(e => {
+        wc[e.id] = 0; lc[e.id] = 0; nc[e.id] = 0; oc[e.id] = 0; wkndc[e.id] = 0;
+        const req = state.requests[e.id] || { days: {} };
+        sched[e.id] = Array.from({ length: 7 }, (_, d) => {
+          const prevCell = (state.schedule[e.id] || [])[d];
+          if (!e.active) return { type: '产假', title: '产假', category: '', time: '', locked: true };
+          const rd = req.days && req.days[d];
+          if (rd) {
+            if (typeof rd === 'string') {
+              if (rd !== 'OFF') lc[e.id]++;
+              return { type: rd, title: rd, category: '', time: '', locked: true };
+            }
+            if (rd.type === 'lock_work') {
+              const tr = parseTimeRange(rd.time);
+              wc[e.id]++;
+              if (tr?.isEvening) nc[e.id]++;
+              if (tr?.isOvernight) oc[e.id]++;
+              if (d < 2) wkndc[e.id]++;
+              return { type: 'work', category: rd.category || 'cooked', time: rd.time || '08:00-16:45', title: rd.note || '指定出勤', locked: true, isLeadShift: rd.category === 'lead' };
+            }
+          }
+          if (prevCell && prevCell.locked) {
+            if (prevCell.type === 'work') {
+              const tr = parseTimeRange(prevCell.time);
+              wc[e.id]++;
+              if (tr?.isEvening) nc[e.id]++;
+              if (tr?.isOvernight) oc[e.id]++;
+              if (d < 2) wkndc[e.id]++;
+            } else if (prevCell.type !== 'OFF') {
+              lc[e.id]++;
+            }
+            return Object.assign({}, prevCell);
+          }
+          return null;
+        });
+      });
+
+      // 针对“同休同上”规则，预先同步规划2天共同休息日
+      togetherRules.filter(r => r.mode === 'same_off_work').forEach(r => {
+        const days = r.scope === 'all' ? shuffle([0, 1, 2, 3, 4, 5, 6]) : [Number(r.scope)];
+        let offPicked = 0;
+        for (const d of days) {
+          if (offPicked >= 2) break;
+          if (sched[r.empA]?.[d] === null && sched[r.empB]?.[d] === null) {
+            sched[r.empA][d] = { type: 'OFF', title: 'OFF', category: '', time: '' };
+            sched[r.empB][d] = { type: 'OFF', title: 'OFF', category: '', time: '' };
+            offPicked++;
+          }
+        }
+      });
+
+      function checkHard(emp, day, s) {
+        if (sched[emp.id][day] !== null) return false;
+        const maxWork = Math.max(0, 5 - lc[emp.id]);
+        if (wc[emp.id] >= maxWork) return false;
+
+        const tr = parseTimeRange(s.time);
+        const sIsOn = !!(tr && tr.isOvernight);
+        const sIsEv = !!(tr && tr.isEvening);
+
+        for (const r of (state.customRules || [])) {
+          if (r.enabled === false) continue;
+          if (r.type === 'ban_cat' && r.empA === emp.id && r.banCat === s.category) return false;
+          if (r.type === 'ban_period' && r.empA === emp.id && tr && tr.period === r.banPeriod) return false;
+          if (r.type === 'no_overlap' && (r.empA === emp.id || r.empB === emp.id)) {
+            const otherId = r.empA === emp.id ? r.empB : r.empA;
+            const otherCell = sched[otherId] && sched[otherId][day];
+            if (otherCell && otherCell.type === 'work' && overlapMin(otherCell.time, s.time) > (Number(r.maxH) || 0) * 60) {
+              return false;
+            }
+          }
+        }
+
+        const req = state.requests[emp.id] || {};
+        let run = Number(req.prevConsec) || 0;
+        for (let i = 0; i < 7; i++) {
+          const w = (i === day) || (sched[emp.id][i] && sched[emp.id][i].type === 'work');
+          if (w) { run++; if (run >= 7) return false; } else run = 0;
+        }
+
+        const prevType = day === 0
+          ? (req.prevFriType || 'OFF')
+          : (sched[emp.id][day - 1]?.type === 'work'
+            ? (parseTimeRange(sched[emp.id][day - 1].time)?.isOvernight ? '通宵' : (parseTimeRange(sched[emp.id][day - 1].time)?.isEvening ? '晚班' : '白班'))
+            : 'OFF');
+
+        if (prevType === '晚班' && !sIsOn && tr && tr.startMin < 12 * 60) return false;
+        if (prevType === '通宵' && !sIsOn) return false;
+
+        if (day < 6) {
+          const nxt = sched[emp.id][day + 1];
+          if (nxt && nxt.type === 'work') {
+            const ntr = parseTimeRange(nxt.time);
+            if (sIsEv && ntr && !ntr.isOvernight && ntr.startMin < 12 * 60) return false;
+            if (sIsOn && ntr && !ntr.isOvernight) return false;
+          }
+        }
+
+        if (sIsOn) {
+          let onRun = Number(req.prevOnConsec) || (req.prevFriType === '通宵' ? 1 : 0);
+          for (let i = 0; i < 7; i++) {
+            const o = (i === day) || (sched[emp.id][i]?.type === 'work' && parseTimeRange(sched[emp.id][i].time)?.isOvernight);
+            if (o) { onRun++; if (onRun >= 3) return false; } else onRun = 0;
+          }
+        }
+        return true;
+      }
+
+      function assignCell(emp, day, slot) {
+        const tr = parseTimeRange(slot.time);
+        sched[emp.id][day] = {
+          type: 'work',
+          category: slot.category,
+          time: slot.time,
+          title: slot.title,
+          locked: false,
+          isLeadShift: !!slot.isLeadShift
+        };
+        wc[emp.id]++;
+        if (tr?.isEvening) nc[emp.id]++;
+        if (tr?.isOvernight) oc[emp.id]++;
+        if (day < 2) wkndc[emp.id]++;
+      }
+
+      // 收集全部坑位
+      const pool = [];
+      for (let d = 0; d < 7; d++) {
+        expandDaySlots(d).forEach(s => pool.push({ day: d, slot: s, used: false }));
+      }
+
+      // 1. 指定默认人选（如周四胡静、周日马豪）
+      pool.forEach(item => {
+        if (item.slot.defaultAssignee) {
+          const fe = activeEmps.find(e => e.name === item.slot.defaultAssignee);
+          if (fe && checkHard(fe, item.day, item.slot)) {
+            assignCell(fe, item.day, item.slot);
+            item.used = true;
+          }
+        }
+      });
+
+      // 2. 优先兑现第2页「单日岗位需求」（先处理必须满足，再处理优先满足）
+      const dayReqs = (state.posRequests || []).filter(r => r.kind === 'day')
+        .sort((a, b) => (a.priority === 'must' ? 0 : 1) - (b.priority === 'must' ? 0 : 1));
+      dayReqs.forEach(pr => {
+        const emp = activeEmps.find(e => e.id === pr.empId);
+        if (!emp) return;
+        const matchItem = pool.find(item => {
+          if (item.used || item.day !== pr.day || item.slot.category !== pr.category) return false;
+          if (pr.period && pr.period !== 'any' && parseTimeRange(item.slot.time)?.period !== pr.period) return false;
+          return checkHard(emp, item.day, item.slot);
+        });
+        if (matchItem) {
+          assignCell(emp, matchItem.day, matchItem.slot);
+          matchItem.used = true;
+        }
+      });
+
+      // 3. 带班专用求解：3位员工指导优先无冲突覆盖14个带班，遇请假由全体技工公平补位
+      const leadItems = pool.filter(x => !x.used && x.slot.isLeadShift)
+        .sort((a, b) => a.day - b.day || (parseTimeRange(a.slot.time)?.startMin || 0) - (parseTimeRange(b.slot.time)?.startMin || 0));
+      leadItems.forEach(item => {
+        const { day, slot } = item;
+        const tr = parseTimeRange(slot.time);
+        const leadCands = shuffle(activeEmps).filter(e => matchesScope(e, 'lead') && checkHard(e, day, slot));
+        if (leadCands.length > 0) {
+          leadCands.sort((a, b) => (wc[a.id] - wc[b.id]) || ((tr?.isEvening ? nc[a.id] - nc[b.id] : 0)) || (Math.random() - 0.5));
+          assignCell(leadCands[0], day, slot);
+          item.used = true;
+        } else {
+          const techCands = shuffle(activeEmps).filter(e => e.role === '技工' && checkHard(e, day, slot));
+          if (techCands.length > 0) {
+            techCands.sort((a, b) => (wc[a.id] - wc[b.id]) || (Math.random() - 0.5));
+            assignCell(techCands[0], day, slot);
+            item.used = true;
+          }
+        }
+      });
+
+      // 4. 其余岗位按稀缺度分配（融合本周倾向岗位 + 一起上班同班搭配高权重加分）
+      const weekPrefMap = {};
+      (state.posRequests || []).filter(r => r.kind === 'week').forEach(r => {
+        if (!weekPrefMap[r.empId]) weekPrefMap[r.empId] = [];
+        weekPrefMap[r.empId].push(r.category);
+      });
+
+      const catToSkillName = {
+        lead: '带班', pizza: '披萨', burger: '汉堡', temp: '测温',
+        thaw: '缓化', front: '前台', cooked: '熟岗', plate: '摆盘',
+        roll: '包卷', clean: '清洁', flex: '机动'
+      };
+
+      const otherItems = pool.filter(x => !x.used)
+        .sort((a, b) => slotPriority(a.slot) - slotPriority(b.slot) || (Math.random() - 0.5));
+
+      otherItems.forEach(item => {
+        const { day, slot } = item;
+        const tr = parseTimeRange(slot.time);
+        const cands = shuffle(activeEmps).filter(e => matchesScope(e, slot.scope) && checkHard(e, day, slot));
+        if (!cands.length) return;
+
+        const targetSkill = slot.scope === 'wash' ? '刷槽' : (slot.scope === 'temp_learn' ? '测温学习' : (catToSkillName[slot.category] || ''));
+        let pick = null, bestFit = Infinity;
+
+        cands.forEach(emp => {
+          let fit = Math.random() * 2;
+          const hasPref = targetSkill && (emp.prefs || []).includes(targetSkill);
+          const hasSkill = targetSkill && (emp.skills || []).includes(targetSkill);
+
+          if (hasPref) fit -= 45;
+          else if (hasSkill) fit -= 18;
+          if (slot.scope === 'all' && emp.role === '全职员工') fit -= 10;
+
+          // 本周倾向岗位加分
+          if ((weekPrefMap[emp.id] || []).includes(slot.category)) fit -= 55;
+
+          // 「一起上班」同班搭配超高权重加分
+          togetherRules.forEach(r => {
+            if (r.empA !== emp.id && r.empB !== emp.id) return;
+            if (r.scope !== 'all' && Number(r.scope) !== day) return;
+            const partnerId = r.empA === emp.id ? r.empB : r.empA;
+            const pCell = sched[partnerId] && sched[partnerId][day];
+            const wBoost = r.priority === 'must' ? 120 : 65;
+            if (pCell && pCell.type === 'work') {
+              if (r.mode === 'same_day' || r.mode === 'same_off_work') fit -= wBoost;
+              else if (r.mode === 'same_period' && parseTimeRange(pCell.time)?.period === tr?.period) fit -= wBoost * 1.4;
+              else if (r.mode === 'overlap_4h' && overlapMin(pCell.time, slot.time) >= 240) fit -= wBoost * 1.4;
+            }
+          });
+
+          fit += wc[emp.id] * 12;
+          if (tr?.isEvening) fit += nc[emp.id] * 6;
+          if (tr?.isOvernight) fit += oc[emp.id] * 28;
+          if (day < 2) fit += wkndc[emp.id] * 4;
+
+          if (fit < bestFit) { bestFit = fit; pick = emp; }
+        });
+
+        if (pick) {
+          assignCell(pick, day, slot);
+          item.used = true;
+        }
+      });
+
+      state.employees.forEach(e => {
+        for (let d = 0; d < 7; d++) {
+          if (sched[e.id][d] === null) sched[e.id][d] = { type: 'OFF', title: 'OFF', category: '', time: '' };
+        }
+      });
+      return sched;
+    }
+
+    function evalTrial(trial) {
+      let score = 0, assigned = 0, target = 0;
+      for (let d = 0; d < 7; d++) target += expandDaySlots(d).length;
+
+      state.employees.forEach(e => {
+        if (!e.active) return;
+        let w = 0, lv = 0;
+        for (let d = 0; d < 7; d++) {
+          const c = trial[e.id][d];
+          if (c && c.type === 'work') { w++; assigned++; }
+          else if (c && c.type !== 'OFF') lv++;
+        }
+        const need = Math.max(0, 5 - lv);
+        if (w < need) score += (need - w) * 45;
+      });
+
+      score += Math.max(0, target - assigned) * 70;
+
+      // 计入「岗位需求」满足度
+      (state.posRequests || []).forEach(pr => {
+        const st = evalPosRequestStatus(pr, trial);
+        if (!st.ok) score += (pr.priority === 'must' ? 180 : 60);
+      });
+
+      // 计入「一起上班」规则满足度
+      (state.customRules || []).filter(r => r.enabled !== false && r.type === 'together').forEach(r => {
+        const st = evalRuleStatus(r, trial);
+        if (!st.ok) score += (r.priority === 'must' ? 220 : 80);
+        else score -= (st.matchDays || 0) * 15;
+      });
+
+      return score;
+    }
+
+    // ============================================================
+    // 7. 载入参考班表（2026/12/19-12/25，术语与姓名已全部规范）
+    // ============================================================
+    function loadReferenceSchedule() {
+      state.weekStart = '2026-12-19';
+      const w = (cat, time, title, isLead) => ({ type: 'work', category: cat, time, title, locked: false, isLeadShift: isLead !== undefined ? isLead : (cat === 'lead') });
+      const OFF = () => ({ type: 'OFF', title: 'OFF', category: '', time: '' });
+      const lv = (t) => ({ type: t, title: t, category: '', time: '', locked: true });
+
+      const ref = {
+        '张京瑞': [OFF(), w('lead','06:30-15:15','带班'), w('lead','14:30-23:15','带班'), w('lead','14:30-23:15','带班'), OFF(), w('lead','06:30-15:15','带班'), w('lead','06:30-15:15','带班')],
+        '胡静':   [w('lead','14:30-23:15','带班'), OFF(), OFF(), w('lead','06:30-15:15','带班'), w('lead','06:30-15:15','带班'), w('lead','06:30-15:15','排班提问+披萨', false), w('lead','14:30-23:15','带班')],
+        '陈旭':   [w('lead','06:30-15:15','带班'), OFF(), w('lead','06:30-15:15','带班'), w('plate','08:00-16:45','摆盘炸鸡派15点30后替休熟岗机动'), w('lead','14:30-23:15','带班'), w('lead','14:30-23:15','带班'), OFF()],
+        '董有涛': [w('pizza','05:00-13:45','披萨开档110'), w('burger','07:30-16:15','汉堡400'), w('burger','14:30-23:15','汉堡打烊400+报损'), w('burger','14:30-23:15','汉堡打烊400+报损'), OFF(), OFF(), w('temp','08:00-16:45','测温熟岗补自用品（9-10点培训FSHA）')],
+        '王月新': [w('temp','14:30-23:15','晚测温熟岗打样'), w('temp','14:30-23:15','晚测温熟岗打样'), w('clean','22:00-06:45','烤炉清洁'), OFF(), w('thaw','06:00-14:45','缓化组+午高峰机动'), w('temp','08:00-16:45','测温熟岗15点后补自用品'), OFF()],
+        '马豪':   [w('pizza','07:00-15:45','披萨110'), w('flex','10:00-18:45','自用品盘点'), OFF(), OFF(), w('thaw','14:30-23:15','刷槽、刷地+晚班替饭'), w('plate','14:30-23:15','摆盘打烊+协助前台打烊'), w('pizza','10:00-18:45','披萨150')],
+        '王晓昕': [w('burger','14:30-23:15','汉堡打烊400+报损'), w('burger','14:30-23:15','汉堡打烊400+报损'), w('front','10:00-18:45','前台替休'), OFF(), w('temp','08:00-16:45','测温熟岗补自用品'), w('roll','23:30-08:15','大夜包卷600'), OFF()],
+        '陈艺':   [w('burger','07:30-16:15','汉堡400'), w('front','07:00-15:45','大堂开档、串串120'), w('temp','14:30-23:15','晚测温熟岗打样'), w('temp','14:30-23:15','晚测温熟岗打样'), w('front','14:30-23:15','前台打样+补自用品'), OFF(), OFF()],
+        '李影':   [w('roll','23:30-08:15','大夜包卷600'), OFF(), w('front','14:30-23:15','前台打样+补自用品'), w('front','10:00-18:45','前台替休'), w('burger','07:30-16:15','汉堡400'), w('burger','14:30-23:15','汉堡打烊400+报损'), OFF()],
+        '刘晓博': [OFF(), w('temp','08:00-16:45','测温熟岗15点后补自用品'), w('temp','08:00-16:45','测温熟岗15点后补自用品'), OFF(), w('temp','14:30-23:15','晚测温熟岗打样'), w('temp','14:30-23:15','晚测温熟岗打样'), w('front','14:30-23:15','前台打样+补自用品')],
+        '刘焕磊': [w('thaw','14:30-23:15','缓化组+晚间机动'), w('clean','22:00-06:45','可乐机、制冰机、冰淇淋地漏、空调、汉堡披萨台过滤网'), OFF(), w('temp','08:00-16:45','测温熟岗15点后补自用品'), OFF(), w('thaw','14:30-23:15','缓化组+晚间机动'), w('temp','14:30-23:15','晚测温熟岗打样')],
+        '韩凤':   [OFF(), w('pizza','05:00-13:45','披萨开档110'), w('pizza','05:00-13:45','披萨开档100'), OFF(), w('pizza','05:00-13:45','披萨开档110'), w('pizza','05:00-13:45','披萨开档110'), w('pizza','05:00-13:45','披萨开档110（9-10点培训FSHA）')],
+        '李金芳': [w('roll','23:30-08:15','大夜包卷600'), OFF(), w('plate','14:30-23:15','摆盘打烊+协助前台打烊'), w('pizza','10:00-18:45','披萨128'), w('pizza','10:00-18:45','披萨128'), OFF(), w('roll','23:30-08:15','大夜包卷600')],
+        '刘金梦': [w('roll','13:00-21:45','卷打烊560'), w('roll','23:30-08:15','大夜包卷800'), OFF(), OFF(), w('cooked','11:00-19:45','熟岗+测温学习'), w('burger','07:30-16:15','汉堡400'), w('front','10:00-18:45','前台替休')],
+        '刘安宁': [w('thaw','14:30-23:15','刷槽、刷地+晚班替饭'), w('plate','14:30-23:15','摆盘打烊+协助前台打烊'), w('thaw','14:30-23:15','刷槽、刷地+晚班替饭'), w('pizza','14:30-23:15','披萨打烊110'), OFF(), OFF(), w('thaw','14:30-23:15','刷槽、刷地+晚班替饭')],
+        '李虹雨': [lv('产假'), lv('产假'), OFF(), OFF(), lv('产假'), lv('产假'), lv('产假')],
+        '刘国栋': [w('temp','08:00-16:45','测温熟岗15点后补自用品'), w('lead','14:30-23:15','带班'), OFF(), w('thaw','06:00-14:45','缓化组+午高峰机动'), w('burger','14:30-23:15','汉堡打烊400+报损'), OFF(), w('thaw','14:30-23:15','缓化组+晚间熟岗机动')],
+        '赵传泽': [w('thaw','06:00-14:45','缓化组+午高峰机动'), w('thaw','06:00-14:45','缓化组+午高峰机动'), w('thaw','06:00-14:45','缓化组+午高峰机动'), OFF(), w('thaw','14:30-23:15','缓化组+晚间机动'), w('thaw','14:30-23:15','缓化组+晚间机动'), OFF()],
+        '白宝美': [w('roll','05:00-13:45','开档卷560'), w('pizza','07:00-15:45','披萨110'), OFF(), w('roll','05:00-13:45','开档卷560'), w('pizza','14:30-23:15','披萨打烊110'), OFF(), w('pizza','07:00-15:45','披萨150')],
+        '邵一鸣': [w('front','06:30-15:15','开档酸奶96提拉72'), w('front','06:30-15:15','开档酸奶96提拉72'), w('front','06:30-15:15','开档酸奶60提拉36+大堂开档'), OFF(), OFF(), w('front','14:30-23:15','前台打样+补自用品'), w('front','14:30-23:15','前台打样+补自用品')],
+        '孙美玉': [OFF(), w('thaw','14:30-23:15','刷槽、刷地+晚班替饭'), w('pizza','14:30-23:15','披萨打烊100'), w('thaw','14:30-23:15','刷槽、刷地+晚班替饭'), OFF(), w('pizza','14:30-23:15','披萨打烊110'), w('plate','14:30-23:15','摆盘打烊+协助前台打烊')],
+        '高跃然': [w('front','14:30-23:15','前台打样+补自用品'), OFF(), w('front','14:30-23:15','前台打样+补自用品'), w('cooked','11:00-19:45','熟岗'), w('front','10:00-18:45','前台替休'), w('front','06:30-15:15','开档酸奶60提拉36+大堂开档'), OFF()],
+        '赵文全': [OFF(), w('thaw','14:30-23:15','缓化组+晚间机动'), w('thaw','14:30-23:15','缓化组+晚间机动'), w('thaw','14:30-23:15','缓化组+晚间机动'), OFF(), w('thaw','06:00-14:45','缓化组'), w('thaw','06:00-14:45','缓化组')],
+        '朱榕':   [w('front','14:30-23:15','前台打样+补自用品'), w('front','14:30-23:15','前台打样+补自用品'), OFF(), w('front','06:30-15:15','开档酸奶60提拉36+大堂开档'), w('front','06:30-15:15','开档酸奶60提拉36+大堂开档'), w('front','10:00-18:45','前台替休'), OFF()],
+        '佀芳':   [w('front','07:00-15:45','大堂开档、串串120'), w('front','14:30-23:15','前台打样+补自用品'), OFF(), w('front','14:30-23:15','前台打样+补自用品'), w('front','14:30-23:15','前台打样+补自用品'), OFF(), w('front','06:30-15:15','开档酸奶60提拉36+大堂开档')],
+        '王莹':   [w('pizza','10:00-18:45','披萨110'), OFF(), OFF(), w('pizza','05:00-13:45','披萨开档110'), w('plate','14:30-23:15','摆盘打烊+协助前台打烊'), w('cooked','11:00-19:45','熟岗'), w('plate','08:00-16:45','摆盘炸鸡派15点30后替休熟岗机动')],
+        '赵丽敏': [w('plate','14:30-23:15','摆盘打烊+协助前台打烊'), w('pizza','14:30-23:15','披萨打烊110'), w('pizza','10:00-18:45','披萨110'), w('front','14:30-23:15','前台打样+补自用品'), OFF(), OFF(), w('burger','07:30-16:15','汉堡400（9-10点培训FSHA）')],
+        '靳梦晓': [w('cooked','12:00-20:45','熟岗+测温学习'), OFF(), w('plate','08:00-16:45','摆盘炸鸡派15点30后替休熟岗机动'), w('plate','14:30-23:15','摆盘打烊+协助前台打烊'), w('roll','23:30-08:15','大夜包卷600'), w('front','14:30-23:15','前台打样+补自用品'), OFF()],
+        '唐杰':   [OFF(), lv('年假'), w('burger','07:30-16:15','汉堡400'), w('burger','07:30-16:15','汉堡400'), OFF(), w('burger','14:30-23:15','汉堡打烊400+报损'), w('burger','14:30-23:15','汉堡打烊400+报损')],
+        '王海燕': [w('plate','08:00-16:45','摆盘炸鸡派15点30后替休熟岗机动'), w('plate','08:00-16:45','摆盘炸鸡派15点30后替休熟岗机动'), OFF(), OFF(), w('plate','08:00-16:45','摆盘炸鸡派15点30后替休熟岗机动'), w('plate','08:00-16:45','摆盘炸鸡派15点30后替休熟岗机动'), w('cooked','12:00-20:45','熟岗')],
+        '王淑丽': [w('cooked','11:00-19:45','熟岗'), w('cooked','12:00-20:45','熟岗'), w('cooked','11:00-19:45','熟岗'), w('roll','23:30-08:15','大夜包卷600'), OFF(), OFF(), w('cooked','11:00-19:45','熟岗')],
+        '相飞宇': [w('pizza','14:30-23:15','披萨打烊110'), w('cooked','11:00-19:45','熟岗+测温学习'), w('clean','22:00-06:45','烤炉清洁'), OFF(), OFF(), w('pizza','10:00-18:45','披萨110'), w('roll','23:30-08:15','大夜包卷600')]
+      };
+
+      state.employees.forEach(e => {
+        if (ref[e.name]) state.schedule[e.id] = ref[e.name];
+      });
+      saveState();
+      syncWeekHeader();
+      refreshBoard();
+      toast('已载入参考班表（2026/12/19-2026/12/25）', 'ok');
+    }
+
+    // ============================================================
+    // 8. 标签页切换与 TAB 1 排班总表
+    // ============================================================
+    function switchTab(id) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+      if (id === 'board') refreshBoard();
+      if (id === 'req') renderReqTab();
+      if (id === 'tpl') renderTplView();
+      if (id === 'staff') renderStaffTable();
+      if (id === 'summary') renderSummaryTab();
+    }
+
+    function syncWeekHeader() {
+      document.getElementById('weekStartInput').value = state.weekStart;
+      document.getElementById('weekRangeText').textContent = `至 ${addDays(state.weekStart, 6)}`;
+    }
+
+    function shiftWeek(days) {
+      state.weekStart = addDays(state.weekStart, days);
+      saveState();
+      syncWeekHeader();
+      refreshBoard();
+    }
+
+    function onWeekStartChange() {
+      const val = document.getElementById('weekStartInput').value;
+      if (!val) return;
+      state.weekStart = val;
+      saveState();
+      syncWeekHeader();
+      refreshBoard();
+    }
+
+    function refreshBoard() {
+      const list = validateAll();
+      const errs = list.filter(x => x.level === 'err');
+      const activeCount = state.employees.filter(e => e.active).length;
+      let totalShifts = 0, targetSlots = 0, totalNetH = 0;
+      for (let d = 0; d < 7; d++) targetSlots += expandDaySlots(d).length;
+      state.employees.forEach(e => {
+        (state.schedule[e.id] || []).forEach(c => {
+          if (c && c.type === 'work') {
+            totalShifts++;
+            const tr = parseTimeRange(c.time);
+            totalNetH += tr ? tr.netH : 8;
+          }
+        });
+      });
+      const avgNetH = activeCount ? (totalNetH / activeCount).toFixed(1) : '0.0';
+      const unfilled = Math.max(0, targetSlots - totalShifts);
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card"><div><div class="stat-label">本周总出勤人次</div><div class="stat-val">${totalShifts}</div></div><span>📋</span></div>
+        <div class="stat-card"><div><div class="stat-label">在岗人数</div><div class="stat-val">${activeCount}</div></div><span>👥</span></div>
+        <div class="stat-card clickable ${errs.length ? 'err' : 'ok'}" onclick="toggleConflictBox()"><div><div class="stat-label">红线冲突数（点击查看）</div><div class="stat-val">${errs.length}</div></div><span>${errs.length ? '🔴' : '🟢'}</span></div>
+        <div class="stat-card ${unfilled ? 'warn' : 'ok'}"><div><div class="stat-label">未填坑位数</div><div class="stat-val">${unfilled}</div></div><span>🧩</span></div>
+        <div class="stat-card"><div><div class="stat-label">人均纯工时</div><div class="stat-val">${avgNetH}h</div></div><span>⏱</span></div>
+      `;
+
+      const cb = document.getElementById('conflictBox');
+      if (list.length === 0) {
+        cb.className = 'conflict-box all-ok hidden';
+        cb.innerHTML = '<strong>全部排班规则与需求校验通过。</strong>';
+      } else {
+        cb.className = 'conflict-box ' + (errs.length ? 'has-err' : '');
+        cb.innerHTML = `<div style="font-weight:700;color:${errs.length ? '#B91C1C' : '#B45309'};">校验结果：红线冲突 ${errs.length} 项，需求/人数提醒 ${list.length - errs.length} 项（点击标签定位）</div>
+          <div class="conflict-chips">` +
+          list.map((c, idx) => `<span class="chip ${c.level}" onclick="locateCell(${idx})">${c.level === 'err' ? '🔴' : '🟡'} ${esc(c.msg)}</span>`).join('') +
+          `</div>`;
+      }
+
+      const errKey = {}, warnKey = {};
+      list.forEach(c => {
+        if (!c.empId) return;
+        const k = c.empId + '_' + c.day;
+        if (c.level === 'err') errKey[k] = true; else warnKey[k] = true;
+      });
+
+      let html = '<thead><tr><th class="sticky-name" rowspan="2">姓名</th>';
+      for (let d = 0; d < 7; d++) {
+        html += `<th colspan="2" class="${d < 2 ? 'wk' : ''}">${DAY_NAMES[d]} ${shortMd(state.weekStart, d)}</th>`;
+      }
+      html += '<th rowspan="2">汇总<br><span style="font-weight:400;font-size:10px;">天 / 含餐 / 纯工时</span></th></tr><tr class="sub-head">';
+      for (let d = 0; d < 7; d++) html += '<th>班次时间</th><th>位置 / 产量文案</th>';
+      html += '</tr></thead><tbody>';
+
+      state.employees.forEach(emp => {
+        const row = state.schedule[emp.id] || [];
+        let wc = 0, grossH = 0, netH = 0;
+        const gTag = emp.gender === '男' ? '<span class="tag tag-m">男</span>' : '<span class="tag tag-f">女</span>';
+        const rTag = emp.role === '员工指导' ? '<span class="tag tag-lead">指导</span>' : (emp.role === '技工' ? '<span class="tag tag-tech">技工</span>' : '');
+        const mTag = !emp.active ? '<span class="tag tag-mat">产假</span>' : '';
+
+        html += `<tr><td class="sticky-name"><div class="emp-nm">${esc(emp.name)}</div><div class="emp-tags">${gTag}${rTag}${mTag}</div></td>`;
+        for (let d = 0; d < 7; d++) {
+          const c = row[d] || { type: 'OFF', title: 'OFF' };
+          const { bg, fg } = getCellColors(c);
+          let tTxt = 'OFF', pTxt = 'OFF';
+          if (c.type === 'work') {
+            wc++;
+            const tr = parseTimeRange(c.time);
+            grossH += tr ? tr.grossH : 8.75;
+            netH += tr ? tr.netH : 8;
+            tTxt = tr ? tr.text : (c.time || '');
+            pTxt = c.title || getPos(c.category).label;
+          } else if (c.type !== 'OFF') {
+            tTxt = c.type; pTxt = c.type;
+          }
+          const k = emp.id + '_' + d;
+          const borderCls = errKey[k] ? ' c-err' : (warnKey[k] ? ' c-warn' : '');
+          const lk = c.locked ? '<span class="lock-dot">🔒</span>' : '';
+          html += `<td id="tc_${emp.id}_${d}" class="c-pair-time${borderCls}" style="background:${bg};color:${fg};" onclick="openCellModal('${emp.id}',${d})">${esc(tTxt)}${lk}</td>`;
+          html += `<td class="c-pair-pos${borderCls}" style="background:${bg};color:${fg};" onclick="openCellModal('${emp.id}',${d})">${esc(pTxt)}</td>`;
+        }
+        html += `<td class="row-sum"><strong>${wc}天</strong><br><span class="muted">${grossH.toFixed(2)}h / ${netH.toFixed(1)}h</span></td></tr>`;
+      });
+
+      html += '</tbody><tfoot><tr><td class="sticky-name" style="background:#EBF5FB;color:#004B87;text-align:center !important;">每日覆盖</td>';
+      for (let d = 0; d < 7; d++) {
+        let onDuty = 0, offCnt = 0;
+        state.employees.forEach(e => {
+          const c = (state.schedule[e.id] || [])[d];
+          if (c && c.type === 'work') onDuty++;
+          else if (!c || c.type === 'OFF') offCnt++;
+        });
+        const tgt = expandDaySlots(d).length;
+        const gap = Math.max(0, tgt - onDuty);
+        html += `<td colspan="2">在岗 <strong>${onDuty}/${tgt}</strong> · OFF ${offCnt}${gap ? ` · <span style="color:#DC2626;">缺${gap}</span>` : ''}</td>`;
+      }
+      html += `<td>${totalShifts}/${targetSlots}</td></tr></tfoot>`;
+      document.getElementById('schedTable').innerHTML = html;
+
+      document.getElementById('legendBox').innerHTML =
+        state.positions.map(p => `<span class="legend-item" style="background:${p.bg};color:${p.fg};">${esc(p.label)}</span>`).join('') +
+        `<span class="legend-item" style="background:#FFFFFF;color:#94A3B8;border:1px solid #CBD5E1;">OFF 休息</span>` +
+        `<span class="legend-item" style="background:#FCE7F3;color:#9D174D;border:1px solid #F9A8D4;">年假/病假/产假/事假/培训</span>`;
+    }
+
+    function toggleConflictBox() {
+      document.getElementById('conflictBox')?.classList.toggle('hidden');
+    }
+
+    function locateCell(idx) {
+      const c = conflictsCache[idx];
+      if (!c || !c.empId) return;
+      const el = document.getElementById(`tc_${c.empId}_${c.day}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        el.classList.remove('flash-cell');
+        void el.offsetWidth;
+        el.classList.add('flash-cell');
+      }
+    }
+
+    function clearCurrentWeek() {
+      state.employees.forEach(e => {
+        state.schedule[e.id] = Array.from({ length: 7 }, () =>
+          !e.active
+            ? { type: '产假', title: '产假', category: '', time: '', locked: true }
+            : { type: 'OFF', title: 'OFF', category: '', time: '' }
+        );
+      });
+      saveState();
+      refreshBoard();
+      toast('已清空本周排班', 'ok');
+    }
+
+    // ============================================================
+    // 9. 单元格编辑弹窗（+8小时45分 + 同日互换）
+    // ============================================================
+    function openCellModal(empId, day) {
+      const emp = state.employees.find(e => e.id === empId);
+      const cell = (state.schedule[empId] || [])[day] || { type: 'OFF', title: 'OFF', time: '' };
+      cellCtx = { empId, day };
+      document.getElementById('cellModalTitle').textContent = `编辑排班 · ${emp.name}（${DAY_NAMES[day]} ${shortMd(state.weekStart, day)}）`;
+      document.getElementById('cmCat').innerHTML = state.positions.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+      document.getElementById('cmType').value = cell.type || 'OFF';
+      document.getElementById('cmCat').value = cell.category || 'lead';
+      document.getElementById('cmTimeText').value = cell.time || '';
+      document.getElementById('cmTitle').value = cell.title || '';
+      document.getElementById('cmLocked').checked = !!cell.locked;
+
+      document.getElementById('cmTimePills').innerHTML = QUICK_TIMES.map(t =>
+        `<span class="time-pill" onclick="pickQuickTime('${t}')">${t}</span>`
+      ).join('');
+
+      syncPickersFromText();
+
+      document.getElementById('cmSwapEmp').innerHTML = '<option value="">请选择员工</option>' +
+        state.employees.filter(e => e.id !== empId).map(e => {
+          const oc = (state.schedule[e.id] || [])[day] || { type: 'OFF', title: 'OFF' };
+          const desc = oc.type === 'work' ? `${oc.time} ${oc.title}` : (oc.type || 'OFF');
+          return `<option value="${e.id}">${esc(e.name)}（${esc(desc)}）</option>`;
+        }).join('');
+
+      onCmTypeChange();
+      openModal('cellModal');
+    }
+
+    function pickQuickTime(t) {
+      document.getElementById('cmType').value = 'work';
+      document.getElementById('cmTimeText').value = t;
+      syncPickersFromText();
+      onCmTypeChange();
+    }
+
+    function calcEndPlus845() {
+      const s = parseMin(document.getElementById('cmStartPicker').value);
+      if (s === null) return toast('请先选择开始时间', 'warn');
+      document.getElementById('cmEndPicker').value = fmtMin(s + 8 * 60 + 45);
+      syncTimeFromPickers();
+    }
+
+    function syncTimeFromPickers() {
+      const s = document.getElementById('cmStartPicker').value;
+      const e = document.getElementById('cmEndPicker').value;
+      if (s && e) document.getElementById('cmTimeText').value = `${s}-${e}`;
+    }
+
+    function syncPickersFromText() {
+      const tr = parseTimeRange(document.getElementById('cmTimeText').value);
+      document.getElementById('cmStartPicker').value = tr ? tr.start : '';
+      document.getElementById('cmEndPicker').value = tr ? tr.end : '';
+    }
+
+    function onCmTypeChange() {
+      const isWork = document.getElementById('cmType').value === 'work';
+      document.getElementById('cmTimeSection').style.opacity = isWork ? '1' : '0.45';
+    }
+
+    function saveCell() {
+      if (!cellCtx) return;
+      const t = document.getElementById('cmType').value;
+      if (t === 'work') {
+        const rawTime = document.getElementById('cmTimeText').value.trim();
+        const tr = parseTimeRange(rawTime);
+        const cat = document.getElementById('cmCat').value;
+        const title = document.getElementById('cmTitle').value.trim();
+        state.schedule[cellCtx.empId][cellCtx.day] = {
+          type: 'work',
+          category: cat,
+          time: tr ? tr.text : rawTime,
+          title: title || getPos(cat).label,
+          locked: document.getElementById('cmLocked').checked,
+          isLeadShift: cat === 'lead' && !title.includes('排班提问')
+        };
+      } else {
+        state.schedule[cellCtx.empId][cellCtx.day] = {
+          type: t, title: t, category: '', time: '',
+          locked: document.getElementById('cmLocked').checked
+        };
+      }
+      saveState();
+      closeModal('cellModal');
+      refreshBoard();
+    }
+
+    function clearCell() {
+      if (!cellCtx) return;
+      state.schedule[cellCtx.empId][cellCtx.day] = { type: 'OFF', title: 'OFF', category: '', time: '', locked: false };
+      saveState();
+      closeModal('cellModal');
+      refreshBoard();
+    }
+
+    function swapCellWith() {
+      if (!cellCtx) return;
+      const targetId = document.getElementById('cmSwapEmp').value;
+      if (!targetId) return toast('请先选择员工', 'warn');
+      const d = cellCtx.day;
+      const tmp = state.schedule[cellCtx.empId][d];
+      state.schedule[cellCtx.empId][d] = state.schedule[targetId][d];
+      state.schedule[targetId][d] = tmp;
+      saveState();
+      closeModal('cellModal');
+      refreshBoard();
+      toast('已完成同日班次互换', 'ok');
+    }
+
+    // ============================================================
+    // 10. TAB 2: 排班前需求 & 跨周承接（含岗位需求 + 同班搭配）
+    // ============================================================
+    function renderReqTab() {
+      const empOpts = '<option value="">请选择员工</option>' + state.employees.filter(e => e.active).map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('');
+      const posOpts = state.positions.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+      const dayOpts = DAY_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+
+      document.getElementById('prEmp').innerHTML = empOpts;
+      document.getElementById('prDay').innerHTML = dayOpts;
+      document.getElementById('prCat').innerHTML = posOpts;
+      document.getElementById('wpEmp').innerHTML = empOpts;
+      document.getElementById('wpCat').innerHTML = posOpts;
+
+      document.getElementById('tgEmpA').innerHTML = empOpts;
+      document.getElementById('tgEmpB').innerHTML = empOpts;
+      document.getElementById('tgScope').innerHTML = '<option value="all">全周尽量一起</option>' + dayOpts;
+
+      renderPosReqTable();
+      renderTogetherQuickTable();
+      renderReqTable();
+    }
+
+    function addDayPosRequest() {
+      const empId = document.getElementById('prEmp').value;
+      if (!empId) return toast('请选择员工', 'warn');
+      state.posRequests.push({
+        id: 'pr_' + Date.now(),
+        kind: 'day',
+        empId,
+        day: Number(document.getElementById('prDay').value),
+        category: document.getElementById('prCat').value,
+        period: document.getElementById('prPeriod').value,
+        priority: document.getElementById('prPriority').value,
+        note: document.getElementById('prNote').value.trim()
+      });
+      document.getElementById('prNote').value = '';
+      saveState();
+      renderPosReqTable();
+      toast('已添加单日岗位需求', 'ok');
+    }
+
+    function addWeekPrefRequest() {
+      const empId = document.getElementById('wpEmp').value;
+      if (!empId) return toast('请选择员工', 'warn');
+      state.posRequests.push({
+        id: 'pr_' + Date.now(),
+        kind: 'week',
+        empId,
+        day: -1,
+        category: document.getElementById('wpCat').value,
+        period: 'any',
+        priority: 'prefer',
+        note: '本周倾向岗位'
+      });
+      saveState();
+      renderPosReqTable();
+      toast('已添加本周倾向岗位', 'ok');
+    }
+
+    function clearPosRequests() {
+      state.posRequests = [];
+      saveState();
+      renderPosReqTable();
+      toast('已清空岗位需求', 'ok');
+    }
+
+    function renderPosReqTable() {
+      if (!state.posRequests.length) {
+        document.getElementById('posReqTable').innerHTML = '<tbody><tr><td class="muted" style="padding:14px;">暂无岗位需求，可在上方添加单日岗位需求或本周倾向岗位</td></tr></tbody>';
+        return;
+      }
+      const empMap = {};
+      state.employees.forEach(e => empMap[e.id] = e.name);
+      let html = '<thead><tr><th>类型</th><th>员工</th><th>日期</th><th>目标岗位</th><th>班段要求</th><th>优先级</th><th>备注</th><th>当前达标状态</th><th>操作</th></tr></thead><tbody>';
+      state.posRequests.forEach((pr, idx) => {
+        const pos = getPos(pr.category);
+        const st = evalPosRequestStatus(pr, state.schedule);
+        html += `<tr>
+          <td>${pr.kind === 'day' ? '单日岗位需求' : '本周倾向岗位'}</td>
+          <td style="font-weight:700;">${esc(empMap[pr.empId] || pr.empId)}</td>
+          <td>${pr.kind === 'day' ? DAY_NAMES[pr.day] : '全周'}</td>
+          <td><span class="pos-badge" style="background:${pos.bg};color:${pos.fg};">${esc(pos.label)}</span></td>
+          <td>${PERIOD_LABELS[pr.period] || '不限班段'}</td>
+          <td>${pr.priority === 'must' ? '<strong style="color:#DC2626;">必须满足</strong>' : '优先满足'}</td>
+          <td>${esc(pr.note || '-')}</td>
+          <td><span class="${st.ok ? 'status-ok' : 'status-warn'}">${st.ok ? '✓' : '⚠'} ${esc(st.text)}</span></td>
+          <td><button class="btn-danger-outline btn-sm" onclick="state.posRequests.splice(${idx},1);saveState();renderPosReqTable();">删除</button></td>
+        </tr>`;
+      });
+      html += '</tbody>';
+      document.getElementById('posReqTable').innerHTML = html;
+    }
+
+    function addTogetherQuickRule() {
+      const empA = document.getElementById('tgEmpA').value;
+      const empB = document.getElementById('tgEmpB').value;
+      if (!empA || !empB || empA === empB) return toast('请选择两名不同的员工', 'warn');
+      state.customRules.push({
+        id: 'cr_' + Date.now(),
+        type: 'together',
+        empA, empB,
+        mode: document.getElementById('tgMode').value,
+        scope: document.getElementById('tgScope').value,
+        priority: document.getElementById('tgPriority').value,
+        enabled: true
+      });
+      saveState();
+      renderTogetherQuickTable();
+      toast('已添加同班搭配规则（已同步至第5页自定义规则）', 'ok');
+    }
+
+    function renderTogetherQuickTable() {
+      const list = (state.customRules || []).map((r, idx) => ({ r, idx })).filter(x => x.r.type === 'together');
+      if (!list.length) {
+        document.getElementById('togetherQuickTable').innerHTML = '<tbody><tr><td class="muted" style="padding:14px;">暂无同班搭配需求，可在上方选择两位员工添加「一起上班」搭配</td></tr></tbody>';
+        return;
+      }
+      const empMap = {};
+      state.employees.forEach(e => empMap[e.id] = e.name);
+      let html = '<thead><tr><th>员工 A</th><th>员工 B</th><th>搭配方式</th><th>生效范围</th><th>优先级</th><th>当前班表达标状态</th><th>操作</th></tr></thead><tbody>';
+      list.forEach(({ r, idx }) => {
+        const st = evalRuleStatus(r, state.schedule);
+        html += `<tr>
+          <td style="font-weight:700;">${esc(empMap[r.empA] || r.empA)}</td>
+          <td style="font-weight:700;">${esc(empMap[r.empB] || r.empB)}</td>
+          <td>${esc(TG_MODE_LABELS[r.mode] || r.mode)}</td>
+          <td>${r.scope === 'all' ? '全周尽量一起' : DAY_NAMES[Number(r.scope)]}</td>
+          <td>${r.priority === 'must' ? '<strong style="color:#DC2626;">必须满足</strong>' : '尽量优先'}</td>
+          <td><span class="${st.ok ? 'status-ok' : 'status-warn'}">${st.ok ? '✓' : '⚠'} ${esc(st.text)}</span></td>
+          <td><button class="btn-danger-outline btn-sm" onclick="state.customRules.splice(${idx},1);saveState();renderTogetherQuickTable();">删除</button></td>
+        </tr>`;
+      });
+      html += '</tbody>';
+      document.getElementById('togetherQuickTable').innerHTML = html;
+    }
+
+    function renderReqTable() {
+      let html = '<thead><tr><th>姓名</th><th>上周末尾连班(天)</th><th>上周五班次</th>';
+      DAY_SHORT.forEach(d => html += `<th>${d}</th>`);
+      html += '</tr></thead><tbody>';
+
+      state.employees.forEach(emp => {
+        const r = state.requests[emp.id] || { days: {} };
+        html += `<tr>
+          <td style="font-weight:700;">${esc(emp.name)}</td>
+          <td><input type="number" min="0" max="6" value="${r.prevConsec || 0}" style="width:56px;" onchange="setReq('${emp.id}','prevConsec',Number(this.value))" /></td>
+          <td><select onchange="setReq('${emp.id}','prevFriType',this.value)">` +
+            ['OFF', '早班', '中班', '晚班', '通宵'].map(v => `<option value="${v}" ${(r.prevFriType || 'OFF') === v ? 'selected' : ''}>${v}</option>`).join('') +
+          `</select></td>`;
+
+        for (let d = 0; d < 7; d++) {
+          const rd = r.days && r.days[d];
+          let txt = '-', bg = '#FFFFFF', fg = '#94A3B8';
+          if (typeof rd === 'string' && rd) { txt = rd; bg = '#FCE7F3'; fg = '#9D174D'; }
+          else if (rd && rd.type === 'lock_work') { txt = rd.time || '锁定'; bg = '#EBF5FB'; fg = '#004B87'; }
+          html += `<td style="background:${bg};color:${fg};font-weight:700;cursor:pointer;min-width:78px;" onclick="openReqDayModal('${emp.id}',${d})">${esc(txt)}</td>`;
+        }
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      document.getElementById('reqTable').innerHTML = html;
+    }
+
+    function setReq(empId, field, val) {
+      state.requests[empId][field] = val;
+      saveState();
+    }
+
+    function openReqDayModal(empId, day) {
+      reqDayCtx = { empId, day };
+      const emp = state.employees.find(e => e.id === empId);
+      const rd = (state.requests[empId].days || {})[day];
+      document.getElementById('reqDayTitle').textContent = `单日需求 · ${emp.name}（${DAY_NAMES[day]}）`;
+      document.getElementById('rdCat').innerHTML = state.positions.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+      if (typeof rd === 'string') {
+        document.getElementById('rdType').value = rd;
+        document.getElementById('rdTime').value = '08:00-16:45';
+        document.getElementById('rdNote').value = '';
+      } else if (rd && rd.type === 'lock_work') {
+        document.getElementById('rdType').value = 'lock_work';
+        document.getElementById('rdTime').value = rd.time || '08:00-16:45';
+        document.getElementById('rdCat').value = rd.category || 'cooked';
+        document.getElementById('rdNote').value = rd.note || '';
+      } else {
+        document.getElementById('rdType').value = '';
+        document.getElementById('rdTime').value = '08:00-16:45';
+        document.getElementById('rdNote').value = '';
+      }
+      onRdTypeChange();
+      openModal('reqDayModal');
+    }
+
+    function onRdTypeChange() {
+      const isLock = document.getElementById('rdType').value === 'lock_work';
+      document.getElementById('rdTimeWrap').classList.toggle('hidden', !isLock);
+      document.getElementById('rdCatWrap').classList.toggle('hidden', !isLock);
+      document.getElementById('rdNoteWrap').classList.toggle('hidden', !isLock);
+    }
+
+    function saveReqDay() {
+      if (!reqDayCtx) return;
+      const { empId, day } = reqDayCtx;
+      const t = document.getElementById('rdType').value;
+      if (!state.requests[empId].days) state.requests[empId].days = {};
+      if (!t) delete state.requests[empId].days[day];
+      else if (t === 'lock_work') {
+        state.requests[empId].days[day] = {
+          type: 'lock_work',
+          time: document.getElementById('rdTime').value.trim(),
+          category: document.getElementById('rdCat').value,
+          note: document.getElementById('rdNote').value.trim()
+        };
+      } else {
+        state.requests[empId].days[day] = t;
+      }
+      saveState();
+      closeModal('reqDayModal');
+      renderReqTable();
+    }
+
+    function rolloverToNextWeek() {
+      state.employees.forEach(emp => {
+        const row = state.schedule[emp.id] || [];
+        let consec = Number(state.requests[emp.id].prevConsec) || 0;
+        let onConsec = Number(state.requests[emp.id].prevOnConsec) || 0;
+        for (let d = 0; d < 7; d++) {
+          const c = row[d];
+          if (c && c.type === 'work') {
+            consec++;
+            const tr = parseTimeRange(c.time);
+            if (tr?.isOvernight) onConsec++; else onConsec = 0;
+          } else { consec = 0; onConsec = 0; }
+        }
+        const fri = row[6];
+        let friType = 'OFF';
+        if (fri && fri.type === 'work') {
+          const tr = parseTimeRange(fri.time);
+          if (tr?.isOvernight) friType = '通宵';
+          else if (tr?.isEvening) friType = '晚班';
+          else if (tr && tr.startMin < 9 * 60) friType = '早班';
+          else friType = '中班';
+        }
+        state.requests[emp.id] = { days: {}, prevConsec: consec, prevFriType: friType, prevOnConsec: onConsec };
+        state.schedule[emp.id] = Array.from({ length: 7 }, () =>
+          !emp.active
+            ? { type: '产假', title: '产假', category: '', time: '', locked: true }
+            : { type: 'OFF', title: 'OFF', category: '', time: '' }
+        );
+      });
+      state.weekStart = addDays(state.weekStart, 7);
+      saveState();
+      syncWeekHeader();
+      renderReqTab();
+      refreshBoard();
+      toast('已从当前班表自动生成下周承接', 'ok');
+    }
+
+    function clearAllRequests() {
+      state.employees.forEach(e => { if (state.requests[e.id]) state.requests[e.id].days = {}; });
+      saveState();
+      renderReqTable();
+      toast('已清空本周休假与锁定需求', 'ok');
+    }
+
+    // ============================================================
+    // 11. TAB 3: 每日坑位模板 & 岗位库
+    // ============================================================
+    function renderTplView() {
+      document.getElementById('posGrid').innerHTML = state.positions.map(p => `
+        <div class="pos-card">
+          <div class="pos-card-top">
+            <span class="pos-badge" style="background:${p.bg};color:${p.fg};">${esc(p.label)}</span>
+            <div class="flex">
+              <button class="btn-outline btn-sm" onclick="openPosModal('${p.id}')">编辑</button>
+              ${p.builtin ? '' : `<button class="btn-danger-outline btn-sm" onclick="deletePos('${p.id}')">删</button>`}
+            </div>
+          </div>
+          <div class="muted">默认时间：${esc(p.defaultTime || '-')}</div>
+          <div class="muted">可排范围：${esc(scopeLabel(p.scope))}</div>
+          <div class="muted">默认任务：${esc(p.defaultNote || '-')}</div>
+        </div>
+      `).join('');
+
+      let total = 0;
+      for (let d = 0; d < 7; d++) total += expandDaySlots(d).length;
+      const activeCount = state.employees.filter(e => e.active).length;
+      const avail = activeCount * 5;
+      document.getElementById('tplTotalCount').textContent = total;
+      document.getElementById('tplAvailCount').textContent = avail;
+      const diff = total - avail;
+      document.getElementById('tplCompareHint').textContent = diff === 0
+        ? `当前模板总坑位与本周可用总人天精准匹配（${activeCount}人 × 5天 = ${avail}人天）。`
+        : (diff > 0 ? `当前模板总坑位比本周可用总人天多 ${diff} 个。` : `当前本周可用总人天比模板总坑位富余 ${-diff} 个。`);
+
+      document.getElementById('tplDayPills').innerHTML = DAY_NAMES.map((n, d) =>
+        `<button class="day-pill ${d === activeTplDay ? 'active' : ''}" onclick="activeTplDay=${d};renderTplView()">${n}（${expandDaySlots(d).length}坑位）</button>`
+      ).join('');
+
+      const list = state.templates[activeTplDay] || [];
+      let html = '<thead><tr><th>#</th><th>岗位色块</th><th>班次时间</th><th>位置 / 产量文案</th><th>可排人员范围</th><th>人数</th><th>指定人员</th><th>操作</th></tr></thead><tbody>';
+      list.forEach((s, idx) => {
+        const pos = getPos(s.category);
+        html += `<tr>
+          <td>${idx + 1}</td>
+          <td><span class="pos-badge" style="background:${pos.bg};color:${pos.fg};">${esc(pos.label)}</span></td>
+          <td style="font-weight:700;">${esc(s.time)}</td>
+          <td style="text-align:left;">${esc(s.title)}</td>
+          <td>${esc(scopeLabel(s.scope))}</td>
+          <td><strong>${s.count || 1}</strong></td>
+          <td>${esc(s.defaultAssignee || '自动分配')}</td>
+          <td>
+            <button class="btn-outline btn-sm" onclick="openSlotModal(${idx})">编辑</button>
+            <button class="btn-outline btn-sm" onclick="copySlot(${idx})">复制</button>
+            <button class="btn-danger-outline btn-sm" onclick="state.templates[${activeTplDay}].splice(${idx},1);saveState();renderTplView();">删</button>
+          </td>
+        </tr>`;
+      });
+      html += '</tbody>';
+      document.getElementById('tplTable').innerHTML = html;
+    }
+
+    function copySlot(idx) {
+      const s = state.templates[activeTplDay][idx];
+      if (!s) return;
+      state.templates[activeTplDay].splice(idx + 1, 0, Object.assign({}, s, { id: 'sl_' + Date.now() }));
+      saveState();
+      renderTplView();
+      toast('已复制该坑位', 'ok');
+    }
+
+    function openPosModal(id) {
+      posEditId = id;
+      document.getElementById('pmScope').innerHTML = SCOPE_OPTIONS.map(o => `<option value="${o.id}">${esc(o.label)}</option>`).join('');
+      if (!id) {
+        document.getElementById('posModalTitle').textContent = '新增自定义岗位';
+        document.getElementById('pmLabel').value = '';
+        document.getElementById('pmBg').value = '#0891B2';
+        document.getElementById('pmFg').value = '#FFFFFF';
+        document.getElementById('pmTime').value = '10:00-18:45';
+        document.getElementById('pmScope').value = 'all';
+        document.getElementById('pmNote').value = '';
+      } else {
+        const p = getPos(id);
+        document.getElementById('posModalTitle').textContent = `编辑岗位 · ${p.label}`;
+        document.getElementById('pmLabel').value = p.label;
+        document.getElementById('pmBg').value = p.bg;
+        document.getElementById('pmFg').value = p.fg;
+        document.getElementById('pmTime').value = p.defaultTime || '';
+        document.getElementById('pmScope').value = p.scope || 'all';
+        document.getElementById('pmNote').value = p.defaultNote || '';
+      }
+      openModal('posModal');
+    }
+
+    function savePosModal() {
+      const label = document.getElementById('pmLabel').value.trim();
+      if (!label) return toast('请填写岗位名称', 'err');
+      const data = {
+        label,
+        bg: document.getElementById('pmBg').value,
+        fg: document.getElementById('pmFg').value,
+        defaultTime: document.getElementById('pmTime').value.trim() || '08:00-16:45',
+        scope: document.getElementById('pmScope').value,
+        defaultNote: document.getElementById('pmNote').value.trim() || label
+      };
+      if (!posEditId) {
+        state.positions.push(Object.assign({ id: 'custom_' + Date.now(), builtin: false }, data));
+        toast(`已新增自定义岗位：${label}`, 'ok');
+      } else {
+        const p = state.positions.find(x => x.id === posEditId);
+        if (p) Object.assign(p, data);
+        toast(`已更新岗位：${label}`, 'ok');
+      }
+      saveState();
+      closeModal('posModal');
+      renderTplView();
+    }
+
+    function deletePos(id) {
+      state.positions = state.positions.filter(p => p.id !== id);
+      saveState();
+      renderTplView();
+      toast('已删除自定义岗位', 'ok');
+    }
+
+    function resetTemplates() {
+      state.templates = createDefaultTemplates();
+      saveState();
+      renderTplView();
+      toast('已重置默认155坑位模板', 'ok');
+    }
+
+    function openSlotModal(idx) {
+      slotCtx = idx;
+      document.getElementById('smDay').innerHTML = DAY_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+      document.getElementById('smCat').innerHTML = state.positions.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+      document.getElementById('smScope').innerHTML = SCOPE_OPTIONS.map(o => `<option value="${o.id}">${esc(o.label)}</option>`).join('');
+      document.getElementById('smAssignee').innerHTML = '<option value="">自动分配</option>' +
+        state.employees.filter(e => e.active).map(e => `<option value="${esc(e.name)}">${esc(e.name)}</option>`).join('');
+
+      if (idx === null) {
+        document.getElementById('slotModalTitle').textContent = '添加当日坑位';
+        document.getElementById('smDay').value = activeTplDay;
+        document.getElementById('smCat').value = 'flex';
+        onSmCatChange();
+        document.getElementById('smCount').value = 1;
+        document.getElementById('smAssignee').value = '';
+        document.getElementById('smIsLeadShift').checked = false;
+      } else {
+        const s = state.templates[activeTplDay][idx];
+        document.getElementById('slotModalTitle').textContent = '编辑坑位';
+        document.getElementById('smDay').value = activeTplDay;
+        document.getElementById('smCat').value = s.category;
+        document.getElementById('smTime').value = s.time;
+        document.getElementById('smTitle').value = s.title;
+        document.getElementById('smScope').value = s.scope || 'all';
+        document.getElementById('smCount').value = s.count || 1;
+        document.getElementById('smAssignee').value = s.defaultAssignee || '';
+        document.getElementById('smIsLeadShift').checked = !!s.isLeadShift;
+      }
+      openModal('slotModal');
+    }
+
+    function onSmCatChange() {
+      if (slotCtx !== null) return;
+      const p = getPos(document.getElementById('smCat').value);
+      document.getElementById('smTime').value = p.defaultTime || '08:00-16:45';
+      document.getElementById('smTitle').value = p.defaultNote || p.label;
+      document.getElementById('smScope').value = p.scope || 'all';
+      document.getElementById('smIsLeadShift').checked = p.id === 'lead';
+    }
+
+    function saveSlotModal() {
+      const targetDay = Number(document.getElementById('smDay').value);
+      const rawTime = document.getElementById('smTime').value.trim();
+      const tr = parseTimeRange(rawTime);
+      const item = {
+        id: 'sl_' + Date.now(),
+        category: document.getElementById('smCat').value,
+        time: tr ? tr.text : rawTime,
+        title: document.getElementById('smTitle').value.trim() || '岗位',
+        scope: document.getElementById('smScope').value,
+        count: Math.max(1, Number(document.getElementById('smCount').value) || 1),
+        defaultAssignee: document.getElementById('smAssignee').value,
+        isLeadShift: document.getElementById('smIsLeadShift').checked
+      };
+      if (slotCtx === null) state.templates[targetDay].push(item);
+      else {
+        state.templates[activeTplDay].splice(slotCtx, 1);
+        state.templates[targetDay].push(item);
+      }
+      activeTplDay = targetDay;
+      saveState();
+      closeModal('slotModal');
+      renderTplView();
+    }
+
+    // ============================================================
+    // 12. TAB 4: 人员与技能档案
+    // ============================================================
+    function renderStaffTable() {
+      document.getElementById('empCountBadge').textContent = state.employees.length;
+      let html = '<thead><tr><th>#</th><th>姓名</th><th>角色分类</th><th>性别</th><th>状态</th><th>可胜任技能</th><th>主力优先技能</th><th>操作</th></tr></thead><tbody>';
+
+      state.employees.forEach((emp, idx) => {
+        const stBtn = !emp.active
+          ? `<button class="btn-outline btn-sm" onclick="toggleActive('${emp.id}')" style="color:#7E22CE;border-color:#D8B4FE;">产假/停排</button>`
+          : `<button class="btn-outline btn-sm" onclick="toggleActive('${emp.id}')" style="color:#059669;">在岗</button>`;
+        const skHtml = (emp.skills || []).map(s => `<span class="sk-pill">${esc(s)}</span>`).join('') || '-';
+        const pfHtml = (emp.prefs || []).map(s => `<span class="sk-pill pref">${esc(s)}</span>`).join('') || '-';
+        html += `<tr>
+          <td>${idx + 1}</td>
+          <td style="font-weight:700;">${esc(emp.name)}</td>
+          <td>${esc(emp.role)}</td>
+          <td>${esc(emp.gender)}</td>
+          <td>${stBtn}</td>
+          <td style="text-align:left;">${skHtml}</td>
+          <td style="text-align:left;">${pfHtml}</td>
+          <td>
+            <button class="btn-outline btn-sm" onclick="openEmpModal('${emp.id}')">编辑</button>
+            <button class="btn-danger-outline btn-sm" onclick="deleteEmp('${emp.id}')">删</button>
+          </td>
+        </tr>`;
+      });
+      html += '</tbody>';
+      document.getElementById('staffTable').innerHTML = html;
+    }
+
+    function toggleActive(id) {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+      emp.active = !emp.active;
+      saveState();
+      renderStaffTable();
+      toast(`${emp.name} 已设为${emp.active ? '在岗' : '产假/停排'}`, 'ok');
+    }
+
+    function deleteEmp(id) {
+      state.employees = state.employees.filter(e => e.id !== id);
+      delete state.schedule[id];
+      delete state.requests[id];
+      state.posRequests = state.posRequests.filter(p => p.empId !== id);
+      state.customRules = state.customRules.filter(r => r.empA !== id && r.empB !== id);
+      saveState();
+      renderStaffTable();
+      toast('已移除员工档案', 'ok');
+    }
+
+    function openEmpModal(id) {
+      empEditId = id;
+      const emp = id ? state.employees.find(x => x.id === id) : null;
+      document.getElementById('empModalTitle').textContent = emp ? `编辑员工 · ${emp.name}` : '新增员工';
+      document.getElementById('emName').value = emp ? emp.name : '';
+      document.getElementById('emGender').value = emp ? emp.gender : '女';
+      document.getElementById('emRole').value = emp ? emp.role : '全职员工';
+      document.getElementById('emActive').value = emp ? String(emp.active) : 'true';
+
+      const curSk = emp ? (emp.skills || []) : ['摆盘'];
+      const curPf = emp ? (emp.prefs || []) : [];
+
+      document.getElementById('emSkillsBox').innerHTML = SKILL_DICT.map(s =>
+        `<label><input type="checkbox" name="emSk" value="${esc(s)}" ${curSk.includes(s) ? 'checked' : ''} /> ${esc(s)}</label>`
+      ).join('');
+      document.getElementById('emPrefsBox').innerHTML = SKILL_DICT.map(s =>
+        `<label><input type="checkbox" name="emPf" value="${esc(s)}" ${curPf.includes(s) ? 'checked' : ''} /> ${esc(s)}</label>`
+      ).join('');
+      openModal('empModal');
+    }
+
+    function saveEmpModal() {
+      const name = document.getElementById('emName').value.trim();
+      if (!name) return toast('请填写姓名', 'err');
+      const skills = Array.from(document.querySelectorAll('input[name="emSk"]:checked')).map(x => x.value);
+      const prefs = Array.from(document.querySelectorAll('input[name="emPf"]:checked')).map(x => x.value);
+      const obj = {
+        name,
+        gender: document.getElementById('emGender').value,
+        role: document.getElementById('emRole').value,
+        active: document.getElementById('emActive').value === 'true',
+        skills, prefs
+      };
+      if (!empEditId) {
+        state.employees.push(Object.assign({ id: 'e_' + Date.now() }, obj));
+      } else {
+        const emp = state.employees.find(x => x.id === empEditId);
+        const oldName = emp.name;
+        Object.assign(emp, obj);
+        if (oldName !== name) {
+          state.templates.forEach(dayList => dayList.forEach(s => {
+            if (s.defaultAssignee === oldName) s.defaultAssignee = name;
+          }));
+        }
+      }
+      ensureMaps();
+      saveState();
+      closeModal('empModal');
+      renderStaffTable();
+      toast('员工档案已保存并全局同步', 'ok');
+    }
+
+    // ============================================================
+    // 13. TAB 5: 统计汇总 & 自定义规则
+    // ============================================================
+    function computeSummaryData() {
+      let totalShifts = 0, totalGross = 0, totalNet = 0, totalEv = 0, totalOn = 0, totalLead = 0, totalLeave = 0;
+      const empRows = state.employees.map(emp => {
+        const row = state.schedule[emp.id] || [];
+        let work = 0, off = 0, leave = 0, gross = 0, net = 0, early = 0, mid = 0, ev = 0, ovn = 0, wknd = 0, lead = 0;
+        const posCount = {};
+        row.forEach((c, d) => {
+          if (c && c.type === 'work') {
+            work++; totalShifts++;
+            const tr = parseTimeRange(c.time);
+            const g = tr ? tr.grossH : 8.75, n = tr ? tr.netH : 8;
+            gross += g; net += n; totalGross += g; totalNet += n;
+            if (tr?.isOvernight) { ovn++; totalOn++; }
+            else if (tr?.isEvening) { ev++; totalEv++; }
+            else if (tr && tr.startMin < 9 * 60) early++;
+            else mid++;
+            if (d < 2) wknd++;
+            if (c.isLeadShift || (c.category === 'lead' && !String(c.title).includes('排班提问'))) { lead++; totalLead++; }
+            const pLabel = getPos(c.category).label;
+            posCount[pLabel] = (posCount[pLabel] || 0) + 1;
+          } else if (c && c.type !== 'OFF') {
+            leave++; totalLeave++;
+          } else {
+            off++;
+          }
+        });
+        const dist = Object.entries(posCount).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}×${v}`).join('、') || '-';
+        return { emp, work, off, leave, gross, net, early, mid, ev, ovn, wknd, lead, dist };
+      });
+      const errCnt = validateAll().filter(x => x.level === 'err').length;
+      return { totalShifts, totalGross, totalNet, totalEv, totalOn, totalLead, totalLeave, errCnt, empRows };
+    }
+
+    function renderSummaryTab() {
+      const s = computeSummaryData();
+      document.getElementById('sumOverviewGrid').innerHTML = `
+        <div class="stat-card"><div><div class="stat-label">总出勤人次</div><div class="stat-val">${s.totalShifts}</div></div><span>📋</span></div>
+        <div class="stat-card"><div><div class="stat-label">总含餐工时</div><div class="stat-val">${s.totalGross.toFixed(1)}h</div></div><span>🕒</span></div>
+        <div class="stat-card"><div><div class="stat-label">总纯工时</div><div class="stat-val">${s.totalNet.toFixed(1)}h</div></div><span>⏱</span></div>
+        <div class="stat-card"><div><div class="stat-label">晚班人次</div><div class="stat-val">${s.totalEv}</div></div><span>🌙</span></div>
+        <div class="stat-card"><div><div class="stat-label">通宵人次</div><div class="stat-val">${s.totalOn}</div></div><span>🌌</span></div>
+        <div class="stat-card"><div><div class="stat-label">带班人次</div><div class="stat-val">${s.totalLead}</div></div><span>🧭</span></div>
+        <div class="stat-card"><div><div class="stat-label">请假天数</div><div class="stat-val">${s.totalLeave}</div></div><span>📝</span></div>
+        <div class="stat-card ${s.errCnt ? 'err' : 'ok'}"><div><div class="stat-label">红线冲突数</div><div class="stat-val">${s.errCnt}</div></div><span>${s.errCnt ? '🔴' : '🟢'}</span></div>
+      `;
+
+      let mHtml = '<thead><tr><th>岗位分类</th>' + DAY_NAMES.map((n, d) => `<th>${n} ${shortMd(state.weekStart, d)}</th>`).join('') + '<th>本周合计</th></tr></thead><tbody>';
+      state.positions.forEach(pos => {
+        let rowAct = 0, rowTgt = 0, tds = '';
+        for (let d = 0; d < 7; d++) {
+          const tgt = expandDaySlots(d).filter(sl => sl.category === pos.id).length;
+          let act = 0;
+          state.employees.forEach(e => {
+            const c = (state.schedule[e.id] || [])[d];
+            if (c && c.type === 'work' && c.category === pos.id) act++;
+          });
+          rowAct += act; rowTgt += tgt;
+          const cls = (tgt === 0 && act === 0) ? 'muted' : (act < tgt ? 'cov-short' : (act > tgt ? 'cov-over' : 'cov-ok'));
+          tds += `<td class="${cls}">${act} / ${tgt}</td>`;
+        }
+        mHtml += `<tr><td><span class="pos-badge" style="background:${pos.bg};color:${pos.fg};">${esc(pos.label)}</span></td>${tds}<td style="font-weight:700;">${rowAct} / ${rowTgt}</td></tr>`;
+      });
+      mHtml += '</tbody>';
+      document.getElementById('covMatrixTable').innerHTML = mHtml;
+
+      let eHtml = '<thead><tr><th>姓名</th><th>出勤</th><th>OFF</th><th>请假</th><th>含餐工时</th><th>纯工时</th><th>早班</th><th>中班</th><th>晚班</th><th>通宵</th><th>周末</th><th>带班</th><th>主要岗位分布</th></tr></thead><tbody>';
+      s.empRows.forEach(r => {
+        eHtml += `<tr>
+          <td style="font-weight:700;">${esc(r.emp.name)}</td>
+          <td><strong>${r.work}</strong></td><td>${r.off}</td><td>${r.leave}</td>
+          <td>${r.gross.toFixed(2)}h</td><td>${r.net.toFixed(1)}h</td>
+          <td>${r.early}</td><td>${r.mid}</td><td>${r.ev}</td><td>${r.ovn}</td><td>${r.wknd}</td><td>${r.lead}</td>
+          <td style="text-align:left;">${esc(r.dist)}</td>
+        </tr>`;
+      });
+      eHtml += '</tbody>';
+      document.getElementById('empSummaryTable').innerHTML = eHtml;
+
+      renderRulesTable();
+    }
+
+    function renderRulesTable() {
+      if (!state.customRules || state.customRules.length === 0) {
+        document.getElementById('rulesTable').innerHTML = '<tbody><tr><td class="muted" style="padding:18px;">暂无自定义排班规则，可点击上方“+ 添加规则”进行配置</td></tr></tbody>';
+        return;
+      }
+      const map = {};
+      state.employees.forEach(e => map[e.id] = e.name);
+      let html = '<thead><tr><th>启用</th><th>规则类型</th><th>规则详情</th><th>当前执行状态</th><th>操作</th></tr></thead><tbody>';
+      state.customRules.forEach((r, idx) => {
+        const a = map[r.empA] || r.empA;
+        const b = map[r.empB] || r.empB;
+        let typeTxt = '', desc = '';
+        if (r.type === 'together') {
+          typeTxt = '安排一起上班';
+          desc = `${a} + ${b}：${TG_MODE_LABELS[r.mode] || r.mode}（${r.scope === 'all' ? '全周' : DAY_NAMES[Number(r.scope)]} · ${r.priority === 'must' ? '必须满足' : '尽量优先'}）`;
+        } else if (r.type === 'no_overlap') {
+          typeTxt = '避开同班';
+          desc = `${a} 与 ${b} 同日重叠不超过 ${r.maxH} 小时`;
+        } else if (r.type === 'ban_cat') {
+          typeTxt = '禁用某岗位';
+          desc = `${a} 禁用岗位：${getPos(r.banCat).label}`;
+        } else {
+          typeTxt = '禁止某类班次';
+          desc = `${a} 禁止班次：${PERIOD_LABELS[r.banPeriod] || r.banPeriod}`;
+        }
+        const st = evalRuleStatus(r, state.schedule);
+        html += `<tr>
+          <td><input type="checkbox" ${r.enabled !== false ? 'checked' : ''} onchange="state.customRules[${idx}].enabled=this.checked;saveState();renderRulesTable();" /></td>
+          <td><strong>${esc(typeTxt)}</strong></td>
+          <td style="text-align:left;">${esc(desc)}</td>
+          <td><span class="${st.ok ? 'status-ok' : 'status-warn'}">${st.ok ? '✓' : '⚠'} ${esc(st.text)}</span></td>
+          <td><button class="btn-danger-outline btn-sm" onclick="state.customRules.splice(${idx},1);saveState();renderRulesTable();">删除</button></td>
+        </tr>`;
+      });
+      html += '</tbody>';
+      document.getElementById('rulesTable').innerHTML = html;
+    }
+
+    function openRuleModal() {
+      const empOpts = '<option value="">请选择员工</option>' + state.employees.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('');
+      document.getElementById('rmEmpA').innerHTML = empOpts;
+      document.getElementById('rmEmpB').innerHTML = empOpts;
+      document.getElementById('rmTgScope').innerHTML = '<option value="all">全周尽量一起</option>' + DAY_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+      document.getElementById('rmBanCat').innerHTML = state.positions.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
+      document.getElementById('rmType').value = 'together';
+      onRmTypeChange();
+      openModal('ruleModal');
+    }
+
+    function onRmTypeChange() {
+      const t = document.getElementById('rmType').value;
+      document.getElementById('rmEmpBWrap').classList.toggle('hidden', t !== 'together' && t !== 'no_overlap');
+      document.getElementById('rmTgModeWrap').classList.toggle('hidden', t !== 'together');
+      document.getElementById('rmTgScopeWrap').classList.toggle('hidden', t !== 'together');
+      document.getElementById('rmTgPrioWrap').classList.toggle('hidden', t !== 'together');
+      document.getElementById('rmMaxHWrap').classList.toggle('hidden', t !== 'no_overlap');
+      document.getElementById('rmBanCatWrap').classList.toggle('hidden', t !== 'ban_cat');
+      document.getElementById('rmBanPeriodWrap').classList.toggle('hidden', t !== 'ban_period');
+    }
+
+    function saveRuleModal() {
+      const type = document.getElementById('rmType').value;
+      const empA = document.getElementById('rmEmpA').value;
+      const empB = document.getElementById('rmEmpB').value;
+      if (!empA) return toast('请选择员工 A', 'warn');
+      if ((type === 'together' || type === 'no_overlap') && (!empB || empA === empB)) {
+        return toast('请选择另一名不同的员工 B', 'warn');
+      }
+      state.customRules.push({
+        id: 'cr_' + Date.now(),
+        type, empA, empB,
+        mode: document.getElementById('rmTgMode').value,
+        scope: document.getElementById('rmTgScope').value,
+        priority: document.getElementById('rmTgPrio').value,
+        maxH: Number(document.getElementById('rmMaxH').value) || 0,
+        banCat: document.getElementById('rmBanCat').value,
+        banPeriod: document.getElementById('rmBanPeriod').value,
+        enabled: true
+      });
+      saveState();
+      closeModal('ruleModal');
+      renderRulesTable();
+      toast('自定义规则已添加', 'ok');
+    }
+
+    // ============================================================
+    // 14. 全局查找替换 / 改错字（实时命中条数预览）
+    // ============================================================
+    function openFindReplaceModal() {
+      document.getElementById('frFind').value = '';
+      document.getElementById('frReplace').value = '';
+      document.getElementById('frScope').value = 'all';
+      previewFindReplace();
+      openModal('frModal');
+    }
+
+    function countFindMatches(find, scope) {
+      if (!find) return 0;
+      let cnt = 0;
+      if (scope === 'all' || scope === 'sched') {
+        Object.values(state.schedule).forEach(row => row.forEach(c => { if (c && c.title && c.title.includes(find)) cnt++; }));
+      }
+      if (scope === 'all' || scope === 'tpl') {
+        state.templates.forEach(dayList => dayList.forEach(s => { if (s.title && s.title.includes(find)) cnt++; }));
+      }
+      if (scope === 'all' || scope === 'emp') {
+        state.employees.forEach(e => { if (e.name && e.name.includes(find)) cnt++; });
+      }
+      return cnt;
+    }
+
+    function previewFindReplace() {
+      const find = document.getElementById('frFind').value;
+      const scope = document.getElementById('frScope').value;
+      const el = document.getElementById('frPreviewText');
+      if (!find) { el.textContent = '请输入查找内容以实时预览命中条数'; return; }
+      const cnt = countFindMatches(find, scope);
+      el.innerHTML = `当前范围内共命中 <strong style="color:${cnt > 0 ? '#059669' : '#DC2626'};">${cnt}</strong> 处。`;
+    }
+
+    function executeFindReplace() {
+      const find = document.getElementById('frFind').value;
+      const rep = document.getElementById('frReplace').value;
+      const scope = document.getElementById('frScope').value;
+      if (!find) return toast('请输入要查找的内容', 'warn');
+      let count = 0;
+
+      if (scope === 'all' || scope === 'sched') {
+        Object.values(state.schedule).forEach(row => {
+          row.forEach(c => {
+            if (c && c.title && c.title.includes(find)) { c.title = c.title.split(find).join(rep); count++; }
+          });
+        });
+      }
+      if (scope === 'all' || scope === 'tpl') {
+        state.templates.forEach(dayList => {
+          dayList.forEach(s => {
+            if (s.title && s.title.includes(find)) { s.title = s.title.split(find).join(rep); count++; }
+          });
+        });
+      }
+      if (scope === 'all' || scope === 'emp') {
+        state.employees.forEach(e => {
+          if (e.name && e.name.includes(find)) {
+            const old = e.name;
+            e.name = e.name.split(find).join(rep);
+            state.templates.forEach(dayList => dayList.forEach(s => {
+              if (s.defaultAssignee === old) s.defaultAssignee = e.name;
+            }));
+            count++;
+          }
+        });
+      }
+
+      saveState();
+      closeModal('frModal');
+      refreshBoard();
+      toast(`批量替换完成，共更新 ${count} 处`, count > 0 ? 'ok' : 'warn');
+    }
+
+    // ============================================================
+    // 15. 导出彩色 Excel & 统计汇总 Excel & 高清长图
+    // ============================================================
+    function exportColoredExcel() {
+      const fname = `山姆餐吧排班表_${state.weekStart}_${addDays(state.weekStart, 6)}.xls`;
+      let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:"Microsoft YaHei",sans-serif;font-size:11px;text-align:center;}td,th{border:1px solid #94A3B8;padding:4px 6px;}</style></head><body><table>`;
+      html += `<tr><th style="background:#004B87;color:#FFFFFF;" rowspan="2">姓名</th>`;
+      for (let d = 0; d < 7; d++) html += `<th style="background:#0067A0;color:#FFFFFF;" colspan="2">${DAY_NAMES[d]} ${shortMd(state.weekStart, d)}</th>`;
+      html += `<th style="background:#004B87;color:#FFFFFF;" rowspan="2">出勤 / 含餐 / 纯工时</th></tr><tr>`;
+      for (let d = 0; d < 7; d++) html += `<th style="background:#EBF5FB;color:#004B87;">班次时间</th><th style="background:#EBF5FB;color:#004B87;">位置/产量</th>`;
+      html += `</tr>`;
+
+      state.employees.forEach(emp => {
+        let wc = 0, gH = 0, nH = 0;
+        html += `<tr><td style="background:#F8FAFC;font-weight:bold;">${esc(emp.name)}</td>`;
+        for (let d = 0; d < 7; d++) {
+          const c = (state.schedule[emp.id] || [])[d] || { type: 'OFF', title: 'OFF' };
+          const { bg, fg } = getCellColors(c);
+          let t1 = 'OFF', t2 = 'OFF';
+          if (c.type === 'work') {
+            wc++;
+            const tr = parseTimeRange(c.time);
+            gH += tr ? tr.grossH : 8.75; nH += tr ? tr.netH : 8;
+            t1 = tr ? tr.text : (c.time || '');
+            t2 = c.title || getPos(c.category).label;
+          } else if (c.type !== 'OFF') {
+            t1 = c.type; t2 = c.type;
+          }
+          html += `<td style="background:${bg};color:${fg};font-weight:bold;">${esc(t1)}</td><td style="background:${bg};color:${fg};">${esc(t2)}</td>`;
+        }
+        html += `<td style="background:#F8FAFC;">${wc}天 / ${gH.toFixed(2)}h / ${nH.toFixed(1)}h</td></tr>`;
+      });
+      html += `</table></body></html>`;
+
+      const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      toast('已导出彩色 Excel 排班表', 'ok');
+    }
+
+    function exportSummaryExcel() {
+      const s = computeSummaryData();
+      const fname = `山姆餐吧排班统计汇总_${state.weekStart}_${addDays(state.weekStart, 6)}.xls`;
+      let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:"Microsoft YaHei",sans-serif;font-size:11px;text-align:center;}td,th{border:1px solid #94A3B8;padding:4px 8px;}</style></head><body><table>`;
+      html += `<tr><th colspan="13" style="background:#004B87;color:#FFFFFF;font-size:13px;">山姆餐吧排班统计汇总（${state.weekStart} 至 ${addDays(state.weekStart, 6)}）</th></tr>`;
+      html += `<tr style="background:#EBF5FB;color:#004B87;font-weight:bold;"><th>姓名</th><th>出勤</th><th>OFF</th><th>请假</th><th>含餐工时</th><th>纯工时</th><th>早班</th><th>中班</th><th>晚班</th><th>通宵</th><th>周末</th><th>带班</th><th>主要岗位分布</th></tr>`;
+      s.empRows.forEach(r => {
+        html += `<tr><td>${esc(r.emp.name)}</td><td>${r.work}</td><td>${r.off}</td><td>${r.leave}</td><td>${r.gross.toFixed(2)}</td><td>${r.net.toFixed(1)}</td><td>${r.early}</td><td>${r.mid}</td><td>${r.ev}</td><td>${r.ovn}</td><td>${r.wknd}</td><td>${r.lead}</td><td style="text-align:left;">${esc(r.dist)}</td></tr>`;
+      });
+      html += `</table></body></html>`;
+      const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      toast('已导出统计汇总 Excel', 'ok');
+    }
+
+    function openImageModal() { openModal('imgModal'); }
+
+    function drawSchedulePng(fromDay, toDay, label) {
+      const days = [];
+      for (let d = fromDay; d <= toDay; d++) days.push(d);
+
+      const scale = 2, pad = 16, titleH = 58, headH = 50, nameW = 92, colW = 248, rowH = 48, footH = 42;
+      const totalW = pad * 2 + nameW + days.length * colW;
+      const totalH = pad * 2 + titleH + headH + state.employees.length * rowH + footH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = totalW * scale;
+      canvas.height = totalH * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, totalW, totalH);
+
+      ctx.fillStyle = '#0067A0';
+      ctx.fillRect(pad, pad, totalW - pad * 2, titleH);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 20px "Microsoft YaHei","PingFang SC",sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`山姆餐吧排班表 · ${label}`, pad + 18, pad + 22);
+      ctx.font = '13px "Microsoft YaHei","PingFang SC",sans-serif';
+      ctx.fillText(`周期：${state.weekStart}（周六）至 ${addDays(state.weekStart, 6)}（周五）`, pad + 18, pad + 44);
+
+      const y0 = pad + titleH;
+      ctx.fillStyle = '#004B87';
+      ctx.fillRect(pad, y0, nameW, headH);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px "Microsoft YaHei","PingFang SC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('姓名', pad + nameW / 2, y0 + headH / 2);
+
+      days.forEach((d, idx) => {
+        const x = pad + nameW + idx * colW;
+        ctx.fillStyle = d < 2 ? '#003865' : '#004B87';
+        ctx.fillRect(x, y0, colW, headH);
+        ctx.strokeStyle = '#94A3B8';
+        ctx.strokeRect(x, y0, colW, headH);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(`${DAY_NAMES[d]}  ${shortMd(state.weekStart, d)}`, x + colW / 2, y0 + headH / 2);
+      });
+
+      state.employees.forEach((emp, r) => {
+        const y = y0 + headH + r * rowH;
+        ctx.fillStyle = r % 2 === 0 ? '#F8FAFC' : '#F1F5F9';
+        ctx.fillRect(pad, y, nameW, rowH);
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.strokeRect(pad, y, nameW, rowH);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 14px "Microsoft YaHei","PingFang SC",sans-serif';
+        ctx.fillText(emp.name, pad + nameW / 2, y + rowH / 2);
+
+        days.forEach((d, idx) => {
+          const x = pad + nameW + idx * colW;
+          const c = (state.schedule[emp.id] || [])[d] || { type: 'OFF', title: 'OFF' };
+          const { bg, fg } = getCellColors(c);
+
+          ctx.fillStyle = bg;
+          ctx.fillRect(x, y, colW, rowH);
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.strokeRect(x, y, colW, rowH);
+          ctx.fillStyle = fg;
+
+          if (c.type === 'work') {
+            ctx.font = 'bold 12px "Microsoft YaHei","PingFang SC",sans-serif';
+            ctx.fillText(c.time || '', x + colW / 2, y + 16);
+            ctx.font = '11px "Microsoft YaHei","PingFang SC",sans-serif';
+            const title = c.title || '';
+            ctx.fillText(title.length > 20 ? title.slice(0, 19) + '…' : title, x + colW / 2, y + 33);
+          } else {
+            ctx.font = 'bold 13px "Microsoft YaHei","PingFang SC",sans-serif';
+            ctx.fillText(c.type || 'OFF', x + colW / 2, y + rowH / 2);
+          }
+        });
+      });
+
+      const yf = y0 + headH + state.employees.length * rowH;
+      ctx.fillStyle = '#EBF5FB';
+      ctx.fillRect(pad, yf, totalW - pad * 2, footH);
+      ctx.fillStyle = '#004B87';
+      ctx.font = '12px "Microsoft YaHei","PingFang SC",sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('山姆餐吧智能排班管理系统导出 · ' + state.positions.map(p => p.label).join(' / '), pad + 14, yf + footH / 2);
+
+      const url = canvas.toDataURL('image/png');
+      document.getElementById('imgPreview').innerHTML = `<img src="${url}" alt="排班表高清长图" />`;
+      const dl = document.getElementById('pngDownload');
+      dl.href = url;
+      dl.download = `山姆餐吧排班表_${state.weekStart}_${label}.png`;
+      dl.classList.remove('hidden');
+      toast('已生成高清长图', 'ok');
+    }
+
+    // ============================================================
+    // 16. 重置默认 & 通用工具
+    // ============================================================
+    function openResetConfirm() { openModal('resetModal'); }
+    function confirmResetAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        weekStart: '2026-12-19',
+        positions: createDefaultPositions(),
+        employees: createDefaultEmployees(),
+        templates: createDefaultTemplates(),
+        schedule: {},
+        requests: {},
+        posRequests: [],
+        customRules: []
+      };
+      ensureMaps();
+      saveState();
+      closeModal('resetModal');
+      syncWeekHeader();
+      refreshBoard();
+      toast('已重置默认数据', 'ok');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function toast(msg, type = '') {
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      document.getElementById('toastWrap').appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      syncWeekHeader();
+      refreshBoard();
+    });
+  </script>
+</body>
+</html>
